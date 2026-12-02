@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apti Club – Grand Website Launch</title>
+<link rel="stylesheet" href="curtain.css">
+</head>
+<body>
+<div id="stage">
+  <!-- Scene behind the curtains -->
+  <div id="backstage">
+    <div class="rays"></div>
+    <div class="spot"></div>
+    <div id="reveal">
+      <div class="logo" id="logo">
+        <svg viewBox="0 0 200 200" id="logoSvg" aria-label="Apti Club emblem">
+          <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2b0"/><stop offset=".5" stop-color="#e0a92b"/><stop offset="1" stop-color="#8a5a0c"/></linearGradient></defs>
+          <circle cx="100" cy="100" r="92" fill="#2a0508" stroke="url(#g)" stroke-width="6"/>
+          <circle cx="100" cy="100" r="80" fill="none" stroke="url(#g)" stroke-width="1.5" stroke-dasharray="3 5"/>
+          <path d="M100 38 L148 150 H128 L100 85 L72 150 H52 Z" fill="url(#g)"/>
+          <rect x="76" y="118" width="48" height="10" fill="#2a0508"/>
+          <text x="100" y="178" text-anchor="middle" font-family="Georgia,serif" font-size="15" letter-spacing="5" fill="url(#g)">APTI CLUB</text>
+        </svg>
+      </div>
+      <h2 class="r1">THE WAIT IS OVER!</h2>
+      <h3 class="r2">INTRODUCING THE OFFICIAL APTI CLUB WEBSITE</h3>
+      <div class="actions">
+        <button id="exploreBtn" class="gold-btn">EXPLORE APTI CLUB</button>
+        <button id="previewBtn" class="ghost-btn">Preview here</button>
+      </div>
+    </div>
+    <div class="floor"></div>
+  </div>
+
+  <canvas id="fx"></canvas>
+
+  <!-- Curtains -->
+  <div class="pelmet"></div>
+  <div class="curtain left"><i></i></div>
+  <div class="curtain right"><i></i></div>
+  <div class="curtain-light"></div>
+
+  <!-- Text on curtains -->
+  <div id="intro">
+    <p class="kicker">APTI CLUB · GRAND LAUNCH</p>
+    <h1>EVERY GREAT JOURNEY BEGINS WITH A NEW OPPORTUNITY</h1>
+    <div class="rule"></div>
+    <p class="sub">Get Ready for Something Special!</p>
+    <button id="startBtn" class="gold-btn">▶ BEGIN CEREMONY</button>
+  </div>
+  <div id="count"><span id="num"></span></div>
+
+  <!-- Controls -->
+  <div class="controls">
+    <button id="muteBtn" title="Mute / Unmute">🔊</button>
+    <button id="replayBtn" title="Replay">⟲</button>
+    <button id="fsBtn" title="Fullscreen (F)">⛶</button>
+  </div>
+
+  <!-- In-presentation website view -->
+  <div id="site">
+    <div class="bar"><span>Apti Club Website</span><button id="closeSite" class="ghost-btn">✕ Close</button></div>
+    <iframe id="frame" title="Apti Club website"></iframe>
+  </div>
+</div>
+<script src="curtain.js"></script>
+</body>
+</html>

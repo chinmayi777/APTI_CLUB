@@ -15,8 +15,27 @@ import { fileURLToPath } from 'node:url';
 dotenv.config();
 
 const app = express();
+const frontendOrigin = new URL(
+  process.env.FRONTEND_URL || 'http://localhost:5173'
+).origin;
 
-app.use(cors());
+app.use(cors({
+  origin: frontendOrigin,
+  credentials: true
+}));
+app.use((req, res, next) => {
+  const isMutation = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method);
+  const requestOrigin = req.get('origin');
+
+  if (isMutation && requestOrigin && requestOrigin !== frontendOrigin) {
+    return res.status(403).json({
+      success: false,
+      message: 'Request origin is not allowed'
+    });
+  }
+
+  next();
+});
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 

@@ -3,6 +3,13 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import db from '../config/db.js';
 
+const sessionCookieOptions = () => ({
+  httpOnly: true,
+  secure: process.env.NODE_ENV === 'production',
+  sameSite: 'lax',
+  path: '/'
+});
+
 // STUDENT SIGNUP
 export const signup = async (req, res) => {
   try {
@@ -153,8 +160,14 @@ export const login = async (req, res) => {
     const token = jwt.sign(
       { sub: String(user.id) },
       process.env.JWT_SECRET,
-      { expiresIn: process.env.JWT_EXPIRES_IN || '1d' }
+      { expiresIn: process.env.JWT_EXPIRES_IN || '30d' }
     );
+
+    const claims = jwt.decode(token);
+    res.cookie('apti_session', token, {
+      ...sessionCookieOptions(),
+      maxAge: claims.exp * 1000 - Date.now()
+    });
 
     return res.json({
       success: true,
@@ -177,4 +190,9 @@ export const login = async (req, res) => {
       message: 'Something went wrong during login'
     });
   }
+};
+
+export const logout = (req, res) => {
+  res.clearCookie('apti_session', sessionCookieOptions());
+  res.json({ success: true, message: 'Logout successful' });
 };

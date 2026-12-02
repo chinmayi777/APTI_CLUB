@@ -19,16 +19,12 @@
 :root[data-theme="light"] .guide-tip h3{color:var(--text)}
 
 /* AI Arena */
-:root[data-theme="light"] .ai-page .rg-title,:root[data-theme="light"] .ai-page .ai-stats b,:root[data-theme="light"] .ai-page .ai-col-title,:root[data-theme="light"] .ai-page .ai-link-top b,:root[data-theme="light"] .ai-page .ai-level,:root[data-theme="light"] .ai-search input{color:var(--text)}
-:root[data-theme="light"] .ai-page .ai-stats>div,:root[data-theme="light"] .ai-page .ai-section,:root[data-theme="light"] .ai-page .ai-link{background:#fff;border-color:var(--line)}
-:root[data-theme="light"] .ai-toolbar{background:rgba(255,255,255,.95);border-color:var(--line)}
-:root[data-theme="light"] .ai-search{background:#f5f6f8;border-color:var(--line)}
-:root[data-theme="light"] .ai-page .ai-jump a:hover{background:var(--panel2);color:var(--text)}
-:root[data-theme="light"] .ai-page .ai-jump a.is-active{color:var(--text);background:#e8eef7;border-color:#2f5f9e}
+:root[data-theme="light"] .ai-page .rg-title,:root[data-theme="light"] .ai-library-heading h2,:root[data-theme="light"] .ai-topic-card-title,:root[data-theme="light"] .ai-expanded-heading h3,:root[data-theme="light"] .ai-page .ai-col-title,:root[data-theme="light"] .ai-page .ai-link-top b{color:var(--text)}
+:root[data-theme="light"] .ai-page .ai-topic-card,:root[data-theme="light"] .ai-page .ai-expanded-section,:root[data-theme="light"] .ai-page .ai-link{background:#fff;border-color:var(--line)}
+:root[data-theme="light"] .ai-page .ai-topic-card-meta span{border-color:var(--line)}
+:root[data-theme="light"] .ai-page .ai-link-icon{background:#f0f4fa}
+:root[data-theme="light"] .ai-page .ai-link:hover{background:#f0f4fa}
 :root[data-theme="light"] .ai-page .ai-col-title{border-color:var(--line)}
-:root[data-theme="light"] .ai-page .ai-section,:root[data-theme="light"] .ai-page .ai-link-icon,:root[data-theme="light"] .ai-page .ai-link-top em{--sec:#2f5f9e}
-:root[data-theme="light"] .ai-page .ai-link:hover,:root[data-theme="light"] .ai-page .ai-link-video:hover{background:#f0f4fa}
-:root[data-theme="light"] .ai-meter i{background:rgba(27,36,51,.15)}
 :root[data-theme="light"] .ai-page .rg-eyebrow{border-color:rgba(47,95,158,.35);background:rgba(47,95,158,.07)}
 
 /* Archive, events, companies */

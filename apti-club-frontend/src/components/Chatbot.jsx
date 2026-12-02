@@ -173,8 +173,8 @@ function getReply(question, app) {
       : 'First create an account or sign in. Then open Events, choose an available event and select Register now.'
   }
 
-  if (/login|log in|sign in|create account|signup|sign up/.test(q)) {
-    return 'Use the Login option in the website navigation. New students can choose Create account and enter their name, USN, email and password. Existing students can sign in using their registered credentials.'
+  if (/login|log in|sign in|forgot password|reset password|create account|signup|sign up/.test(q)) {
+    return 'Use the Login option in the website navigation to sign in with your registered email and password. If you forgot your password, select Forgot password and follow the account recovery instructions.'
   }
 
   if (/admin|coordinator|create event|manage event/.test(q)) {

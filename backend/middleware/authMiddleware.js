@@ -5,15 +5,22 @@ import db from '../config/db.js';
 export const authenticateToken = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
+    const sessionCookie = req.headers.cookie
+      ?.split(';')
+      .map(cookie => cookie.trim())
+      .find(cookie => cookie.startsWith('apti_session='))
+      ?.slice('apti_session='.length);
 
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    const token = authHeader?.startsWith('Bearer ')
+      ? authHeader.slice('Bearer '.length)
+      : sessionCookie;
+
+    if (!token) {
       return res.status(401).json({
         success: false,
         message: 'Authentication required'
       });
     }
-
-    const token = authHeader.split(' ')[1];
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 

@@ -9,6 +9,7 @@ import logoRight from '../assets/logo-gsss-right.png'
 
 export function Header() {
   const [open, setOpen] = useState(false)
+  const [logoutError, setLogoutError] = useState('')
   const { user, logout, theme, setTheme } = useApp()
   const nav = [
     ['Home', '/'],
@@ -28,7 +29,7 @@ export function Header() {
         </div>
         <span className="inst-divider" aria-hidden="true" />
         <Link to="/" className="brand" onClick={() => setOpen(false)}>
-          <span className="brand-mark"><img src={logo} alt="image" /></span> APTI CLUB
+          <span className="brand-mark"><img src={logo} alt="Apti Club logo" /></span> APTI CLUB
         </Link>
 
         <nav className={open ? 'nav-links open' : 'nav-links'}>
@@ -62,12 +63,19 @@ export function Header() {
               <button
                 className="icon-btn logout-btn"
                 title="Log out"
-                onClick={() => {
-                  logout()
+                onClick={async () => {
+                  try {
+                    await logout()
+                    setLogoutError('')
+                  } catch (error) {
+                    console.error('Logout failed:', error)
+                    setLogoutError('Could not log out. Please try again.')
+                  }
                 }}
               >
                 <LogOut size={16} />
               </button>
+              {logoutError && <span role="alert">{logoutError}</span>}
             </div>
           ) : (
             <Link className="login-link" to="/login">

@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import {
   ArrowLeft,
+  ChevronDown,
   ExternalLink,
   BookOpen,
   Target,
@@ -25,9 +26,8 @@ import {
   Wand2,
   Code2,
   Layers,
-  Search,
 } from 'lucide-react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import ResourceCard from '../components/ResourceCard'
 import aptitudeBg from '../assets/aptitude-bg.png'
 import personalityBg from '../assets/personality-bg.png'
@@ -35,28 +35,33 @@ import interviewBg from '../assets/interview-bg.png'
 import dsaBg from '../assets/dsa-bg.png'
 import resumeBg from '../assets/resume-bg.png'
 import aiBg from '../assets/ai-bg.png'
+import dbmsBg from '../assets/cs-dbms-bg.jpeg'
+import oopsBg from '../assets/cs-oops-bg.png'
+import osBg from '../assets/cs-os-bg.png'
+import cnBg from '../assets/cs-cn-bg.png'
+import sqlBg from '../assets/cs-sql-bg.png'
 import '../ai-arena.css'
 
 const categories = [
+   {
+    name: 'Data Structures & Algorithms',
+    slug: 'dsa',
+    description: 'Improve your coding skills and problem-solving techniques.',
+  },
+  {
+    name: 'CS Fundamentals',
+    slug: 'cs-fundamentals',
+    description: 'Build a strong foundation in databases, OOPs, operating system and networks.',
+  },
+  {
+    name: 'AI Arena',
+    slug: 'ai',
+    description: 'Learn AI, machine learning and generative AI.',
+  },
   {
     name: 'Aptitude',
     slug: 'aptitude',
     description: 'Master quantitative aptitude, logical reasoning and verbal ability.',
-  },
-  {
-    name: 'Personality & Communication',
-    slug: 'personality',
-    description: 'Sharpen your presence, confidence and communication for interviews and teams.',
-  },
-  {
-    name: 'Interview Preparation',
-    slug: 'interview',
-    description: 'Prepare for HR interviews, technical rounds and group discussions.',
-  },
-  {
-    name: 'Data Structures & Algorithms',
-    slug: 'dsa',
-    description: 'Improve your coding skills and problem-solving techniques.',
   },
   {
     name: 'Resume Building',
@@ -64,10 +69,23 @@ const categories = [
     description: 'Build an impressive, ATS-friendly resume that gets noticed.',
   },
   {
-    name: 'AI Arena',
-    slug: 'ai',
-    description: 'Learn AI, machine learning and generative AI with free courses, channels and tools.',
-  }
+    name: 'Personality & Communication',
+    slug: 'personality',
+    description: 'Sharpen your presence, confidence and communication.',
+  },
+  {
+    name: 'Interview Preparation',
+    slug: 'interview',
+    description: 'Prepare for HR interviews, technical rounds and group discussions.',
+  },
+]
+
+const csFundamentalTopics = [
+  { name: 'DBMS', slug: 'dbms', parent: 'cs-fundamentals', description: 'Understand how databases are designed, queried and kept reliable.' },
+  { name: 'OOPS', slug: 'oops', parent: 'cs-fundamentals', description: 'Learn the object-oriented principles behind maintainable software.' },
+  { name: 'OS', slug: 'os', parent: 'cs-fundamentals', description: 'Explore processes, memory, concurrency and how operating systems work.' },
+  { name: 'CN', slug: 'cn', parent: 'cs-fundamentals', description: 'Learn how computer networks move data across connected systems.' },
+  { name: 'SQL', slug: 'sql', parent: 'cs-fundamentals', description: 'Query, transform and manage relational data with SQL.' },
 ]
 
 const guides = {
@@ -115,14 +133,14 @@ const guides = {
       { label: 'Improve Presence', desc: 'Work on posture, tone, eye contact and calm breathing during discussions.', icon: 'briefcase' },
       { label: 'Mock Interaction', desc: 'Run short conversations and intro sessions with feedback until they feel natural.', icon: 'check' },
     ],
-    tip: 'Confidence is not perfection. It is clarity, composure and honesty under pressure.',
+    tip: 'Confidence is not perfection. It is clarity, composure and honesty under pressure and also actively attend and follow the bizotic soft skill classes',
     links: [
-      { name: 'Toastmasters', url: 'https://www.toastmasters.org', desc: 'A structured way to improve presentation, confidence and speaking in a practical environment.', tag: 'Public Speaking' },
+      { name: 'Speak & Improve', url: 'https://speakandimprove.com/', desc: 'Tool that lets one answer speaking prompts aloud and gives instant grade on spoken English', tag: 'Speaking skills' },
       { name: 'TED Talks', url: 'https://www.ted.com/talks', desc: 'Great examples of confidence, storytelling and concise communication.', tag: 'Speech Skills' },
-      { name: 'LinkedIn Learning: Communication', url: 'https://www.linkedin.com/learning', desc: 'Short modules on interpersonal communication, active listening and presentation.', tag: 'Skill Growth' },
-      { name: 'The Muse Career Advice', url: 'https://www.themuse.com/advice', desc: 'Practical advice on interviews, networking and professionalism.', tag: 'Career' },
-      { name: 'HBR on Communication Skills', url: 'https://hbr.org', desc: 'Professional communication strategies used by managers and leaders.', tag: 'Leadership' },
-      { name: 'Practice with a Peer', url: '#', desc: 'Use your friends or club members for short mock conversations and honest feedback.', tag: 'Feedback' },
+      { name: 'SpeakNow', url: 'https://speaknow.co.in/', desc: 'Practice English pronounciation and conversation.', tag: 'Speaking skills'},
+      { name: 'Aleena Rais Live', url: 'https://www.youtube.com/@AleenaRaisLive', desc: 'Practical spoken English tutorials, interview preparation and professional communication.', tag: 'Youtube tutorial'},
+      { name: 'ChetChat', url: 'https://www.youtube.com/@ChetChat101', desc: 'Covers job interview answers, soft skills.', tag: 'Youtube tutorial'},
+      { name: 'Vinh Giang', url: 'https://www.youtube.com/@askvinh', desc: 'Youtuber who teaches vocal control, pacing, body language.', tag: 'Youtube Tutorial'},
     ],
   },
   interview: {
@@ -171,16 +189,158 @@ const guides = {
     ],
     tip: 'Never jump to hard problems. Understand brute force first, then ask: can I do this in less space or fewer passes?',
     links: [
+      { name: 'GeeksforGeeks DSA', url: 'https://www.geeksforgeeks.org/data-structures', desc: 'Comprehensive written explanations with code in multiple languages. Best used as a reference when you need to understand theory or see examples quickly.', tag: 'Reference' },
+      { name: 'VisuAlgo', url: 'https://visualgo.net', desc: 'Animated step-by-step visualisations of every major algorithm and data structure. Essential for building accurate mental models before writing code.', tag: 'Visual Learning' },
+      { name: 'Python Tutor', url: 'https://pythontutor.com/', desc: 'Visualize code execution of any language.', tag: 'Visual Learning'},
       { name: 'LeetCode', url: 'https://leetcode.com', desc: 'The industry standard for coding interview prep with 2500+ problems tagged by company, topic and difficulty. Start with the Blind 75 list for maximum efficiency.', tag: 'Practice' },
+      { name: 'RisingBrain', url: 'https://risingbrain.org/sheet', desc: 'Pattern Wise goes topic by topic.', tag:'Pattern based solving'},
       { name: 'Striver\'s DSA Sheet', url: 'https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2', desc: 'A structured 450-problem roadmap covering every DSA topic from scratch to advanced. Widely used by Indian engineering students targeting product companies.', tag: 'Structured Roadmap' },
       { name: 'NeetCode.io', url: 'https://neetcode.io', desc: 'Free video solutions for the most important LeetCode problems, with clear pattern-based explanations. Grouped by technique, not just topic.', tag: 'Video Solutions' },
       { name: 'Codeforces', url: 'https://codeforces.com', desc: 'Competitive programming contests that sharpen speed and problem-solving intuition. Regular participation builds the mental stamina for coding rounds.', tag: 'Competitive' },
-      { name: 'VisuAlgo', url: 'https://visualgo.net', desc: 'Animated step-by-step visualisations of every major algorithm and data structure. Essential for building accurate mental models before writing code.', tag: 'Visual Learning' },
-      { name: 'GeeksforGeeks DSA', url: 'https://www.geeksforgeeks.org/data-structures', desc: 'Comprehensive written explanations with code in multiple languages. Best used as a reference when you need to understand theory or see examples quickly.', tag: 'Reference' },
+    ],
+  },
+  dbms: {
+    intro: 'Databases store the information behind nearly every application. Learn how data is structured, queried and protected so you can design systems that stay correct as they grow.',
+    goal: 'Understand relational database design, write effective queries and explain the core DBMS concepts used in interviews.',
+    flashcards: [
+      { front: 'Relational Model', back: 'A relational database stores data in tables made of rows and columns. Primary keys identify rows, while foreign keys connect related tables and help preserve referential integrity.' },
+      { front: 'ER Modelling', back: 'Entity-relationship diagrams describe entities, their attributes and how they relate. Model cardinality and participation before translating the design into tables.' },
+      { front: 'Normalization', back: 'Normalization organizes related data to reduce duplication and update anomalies. Understand functional dependencies and the intent of 1NF, 2NF and 3NF.' },
+      { front: 'Transactions & ACID', back: 'Transactions group changes into reliable units. ACID means atomicity, consistency, isolation and durability; these properties help explain safe concurrent updates.' },
+      { front: 'Indexes & Query Plans', back: 'Indexes can speed up reads by helping a database locate rows efficiently, but they use storage and add write overhead. Inspect query plans and index columns used by filters and joins.' },
+    ],
+    steps: [
+      { label: 'Learn DBMS Basics', desc: 'Understand databases, tables, keys and relational data.', icon: 'book' },
+      { label: 'Model the Data', desc: 'Practise entities, relationships, keys and normalization.', icon: 'brain' },
+      { label: 'Query the Database', desc: 'Use SQL to retrieve and combine related records.', icon: 'chart' },
+      { label: 'Study Transactions', desc: 'Learn ACID, concurrency and recovery concepts.', icon: 'spark' },
+      { label: 'Tune & Review', desc: 'Explore indexing, query plans and interview questions.', icon: 'rocket' },
+    ],
+    tip: 'Draw a small schema and run queries against it. Seeing how keys, joins and constraints work together makes DBMS theory much easier to retain.',
+    links: [
+      { name: 'GeeksforGeeks DBMS', url: 'https://www.geeksforgeeks.org/dbms/', desc: 'Topic-wise explanations and practice for relational databases, normalization, transactions and indexing.', tag: 'Concepts' },
+      { name: 'Lucidchart ER Diagrams', url: 'https://www.lucidchart.com/pages/er-diagrams', desc: 'A visual introduction to entities, relationships and the diagrams used to plan a database schema.', tag: 'Data Modelling' },
+      { name: 'PostgreSQL Tutorial', url: 'https://www.postgresql.org/docs/current/tutorial.html', desc: 'The official PostgreSQL tutorial introduces relational tables, queries, joins and aggregate functions.', tag: 'SQL Practice' },
+      { name: 'takeUforward DBMS Prep', url: 'https://takeuforward.org/prep-hub/dbms-databases-and-sql-explained-deeply', desc: 'Deep step-by-step breakdown of core foundations.', tag: 'Course' },
+      { name: 'Code and Debug', url: 'https://codeanddebug.in/blog/dbms-interview-questions/', desc: 'Questions paired with interactive visual tools', tag: 'Question Bank' },
+      { name: 'Planet Scale - Database Transactions', url: 'https://planetscale.com/blog/database-transactions', desc: 'Practical walkthrough of how transactions actually behave.', tag: 'Transactions'}
+    ],
+  },
+  oops: {
+    intro: 'Object-oriented programming gives you tools to organize code around objects and their responsibilities. Learn the principles by designing small examples, not just memorizing definitions.',
+    goal: 'Explain core OOP principles and apply them to build clear, reusable and maintainable programs.',
+    flashcards: [
+      { front: 'Classes & Objects', back: 'A class defines a type and its behavior; an object is a concrete instance with its own state. Keep each class focused on a clear responsibility.' },
+      { front: 'Encapsulation', back: 'Encapsulation protects an object’s internal state and exposes intentional operations. This helps keep data valid and reduces unwanted coupling.' },
+      { front: 'Abstraction', back: 'Abstraction exposes the useful behavior of a component while hiding implementation details. Interfaces and well-designed APIs let code depend on what something does.' },
+      { front: 'Inheritance & Polymorphism', back: 'Inheritance can share behavior through a type hierarchy, while polymorphism lets different implementations respond to the same interface. Prefer inheritance only when the relationship is truly an “is-a” relationship.' },
+      { front: 'Composition & Design', back: 'Composition builds behavior by connecting focused objects. It often keeps designs more flexible than deep inheritance trees; use patterns only when they solve a real problem.' },
+    ],
+    steps: [
+      { label: 'Classes & Objects', desc: 'Create classes, instantiate objects and model state.', icon: 'book' },
+      { label: 'Encapsulation', desc: 'Protect state and define clear public methods.', icon: 'check' },
+      { label: 'Inheritance & Polymorphism', desc: 'Use interfaces and subtype behavior deliberately.', icon: 'brain' },
+      { label: 'Prefer Composition', desc: 'Combine small objects to build flexible behavior.', icon: 'layers' },
+      { label: 'Design a Small System', desc: 'Apply OOP principles to a complete example.', icon: 'rocket' },
+    ],
+    tip: 'When practising, explain what each class is responsible for and why. Good object-oriented design is about clear boundaries, not creating the largest number of classes.',
+    modeLinks: {
+      java: [
+        { name: 'Dev.java: Classes and Objects', url: 'https://dev.java/learn/classes-objects/', desc: 'Official Java learning material for classes, objects, fields, methods and constructors.', tag: 'Foundations' },
+        { name: 'Baeldung: OOP in Java', url: 'https://www.baeldung.com/java-oop', desc: 'A practical overview of object-oriented programming concepts with Java examples.', tag: 'Core Concepts' },
+        { name: 'GeeksforGeeks OOP', url: 'https://www.geeksforgeeks.org/object-oriented-programming-oops-concept-in-java/', desc: 'Concise explanations and examples for encapsulation, abstraction, inheritance and polymorphism.', tag: 'Principles' },
+        { name: 'Hacker Rank', url: 'https://www.hackerrank.com/domains/java', desc: 'Structured Java from basic syntax to classes, inheritance and polymorphism challenges', tag: 'Practice' },
+        { name: 'Coding Nomads - Composition', url: 'https://codingnomads.com/what-is-java-object-composition', desc: 'Object composition in java', tag: 'Composition'}
+      ],
+      cpp: [
+        { name: 'cppreference', url: 'https://en.cppreference.com/', desc: 'Reference material for C++ class declarations, members, access control and object behavior.', tag: 'Core Concepts' },
+        { name: 'LearnCpp: Classes and Objects', url: 'https://www.learncpp.com/cpp-tutorial/introduction-to-classes/', desc: 'A beginner-friendly guide to defining classes, creating objects and organizing C++ code.', tag: 'Foundations' },
+        { name: 'GeeksforGeeks OOP in C++', url: 'https://www.geeksforgeeks.org/object-oriented-programming-in-cpp/', desc: 'Examples of encapsulation, abstraction, inheritance and polymorphism in C++.', tag: 'Principles' },
+        { name: 'Medium - Composition', url: 'https://medium.com/design-bootcamp/association-composition-and-aggregation-in-c-3ca70336e992', desc: 'Association, Composition and Aggregation in C++', tag: 'Composition'},
+        { name: 'Hacker Rank', url: 'https://www.hackerrank.com/domains/cpp', desc: 'Structured C++ from basic syntax to classes, inheritance and polymorphism challenges', tag: 'Practice' },
+        { name: 'Coddy', url: 'https://coddy.tech/landing/cpp', desc: 'Gamified interactive C++ course', tag: 'Practice' }
+      ],
+    },
+  },
+  os: {
+    intro: 'An operating system coordinates programs and hardware while providing processes, memory, files and other services. Understanding these mechanisms makes systems behavior easier to reason about.',
+    goal: 'Build a clear mental model of processes, concurrency, memory management and file systems.',
+    flashcards: [
+      { front: 'Processes & Threads', back: 'A process is a running program with its own execution context and resources. Threads share a process address space, which can make communication efficient but requires careful synchronization.' },
+      { front: 'Scheduling', back: 'The scheduler decides which runnable task uses a CPU and for how long. Compare policies such as FCFS, shortest-job-first and round-robin using fairness and response time.' },
+      { front: 'Synchronization', back: 'Locks, semaphores and condition variables coordinate concurrent work. Race conditions happen when correctness depends on an unpredictable execution order.' },
+      { front: 'Virtual Memory', back: 'Virtual memory gives each process an address space and maps virtual addresses to physical memory. Paging and page tables support isolation and flexible memory use.' },
+      { front: 'Files & I/O', back: 'File systems organize persistent data and manage metadata, storage and access. I/O paths connect applications to devices through operating system abstractions.' },
+    ],
+    steps: [
+      { label: 'OS Foundations', desc: 'Learn kernel, system calls and basic hardware interaction.', icon: 'book' },
+      { label: 'Processes & Scheduling', desc: 'Understand process states, threads and CPU scheduling.', icon: 'chart' },
+      { label: 'Concurrency', desc: 'Study races, locks, semaphores and deadlocks.', icon: 'users' },
+      { label: 'Memory Management', desc: 'Explore address spaces, paging and virtual memory.', icon: 'brain' },
+      { label: 'Files & Revision', desc: 'Review file systems, I/O and integrated OS questions.', icon: 'rocket' },
+    ],
+    tip: 'Trace a concrete example such as two threads updating a counter or a process accessing memory. Step-by-step traces make concurrency and virtual memory concepts less abstract.',
+    links: [
+      { name: 'Nesco Academy Course', url: 'https://www.youtube.com/playlist?list=PLBlnK6fEyqRiVhbXDGLXDk_OQAeuVcp2O', desc: 'OS course on youtube', tag: 'Youtube Tutorial' },
+      { name: 'GeeksforGeeks Operating Systems', url: 'https://www.geeksforgeeks.org/operating-systems/', desc: 'Topic-wise notes and interview practice for processes, scheduling, synchronization and memory.', tag: 'Revision' },
+      { name: 'KnowledgeCatch - 1 hour', url: 'https://www.youtube.com/watch?v=Fw5JDDNFDPY', desc:'Complete operating system in 1 hour.', tag: 'Revision'},
+      { name: 'BinaryVisual', url: 'https://www.binaryvisual.com/operating-systems', desc: ': Offers interactive step-by-step animations and visual explanations for CPU scheduling algorithms, memory management, process synchronization, and file systems', tag: 'Visual'},
+      { name: 'InterviewBit', url: 'https://www.interviewbit.com/operating-system-interview-questions/', desc: 'Top interview questions with interview-ready answers'}
+    ],
+  },
+  cn: {
+    intro: 'Computer networks connect devices and allow applications to exchange data. Learn the layers, addressing and protocols that make communication reliable across local and global networks.',
+    goal: 'Understand network models, IP addressing, routing, transport protocols and common application-layer behavior.',
+    flashcards: [
+      { front: 'Network Models', back: 'Layered models divide networking responsibilities into manageable parts. The OSI model is a reference framework; the Internet protocol suite describes the protocols used in practice.' },
+      { front: 'IP Addressing', back: 'IP addresses identify interfaces for communication across networks. Subnets divide address ranges, while routers forward packets between networks.' },
+      { front: 'TCP & UDP', back: 'TCP provides an ordered, reliable byte stream with congestion control. UDP provides datagrams with less built-in coordination, useful when applications manage their own trade-offs.' },
+      { front: 'DNS & HTTP', back: 'DNS maps names to records such as IP addresses. HTTP defines request-response communication used by browsers and web services.' },
+      { front: 'Troubleshooting', back: 'Use a layered approach: check connectivity, name resolution, routing, ports and application behavior. Packet captures can reveal what is actually sent on the network.' },
+    ],
+    steps: [
+      { label: 'Network Foundations', desc: 'Learn network types, layers and encapsulation.', icon: 'book' },
+      { label: 'Addressing & Routing', desc: 'Practise IP addresses, subnets and packet forwarding.', icon: 'chart' },
+      { label: 'Transport Layer', desc: 'Compare TCP, UDP, ports and reliable delivery.', icon: 'message' },
+      { label: 'Application Protocols', desc: 'Explore DNS, HTTP and common network services.', icon: 'spark' },
+      { label: 'Inspect & Practise', desc: 'Use packet tools and review interview questions.', icon: 'rocket' },
+    ],
+    tip: 'Follow one web request from a domain name to an HTTP response. Linking DNS, IP, TCP and HTTP into one flow makes the layers easier to remember.',
+    links: [
+      { name: 'Cloudflare: Computer Networks', url: 'https://www.cloudflare.com/learning/network-layer/', desc: 'Accessible explanations of network layers, devices and how data travels between systems.', tag: 'Foundations' },
+      { name: 'GeeksforGeeks Computer Networks', url: 'https://www.geeksforgeeks.org/computer-network-tutorials/', desc: 'Structured notes and practice on network models, protocols, routing and transport.', tag: 'Revision' },
+      { name: 'Networksim', url: 'https://networksim.app/', desc: 'Browser simulator and visual learning platform', tag: 'Visual Learning' },
+      { name: 'InterviewBit', url: 'https://www.interviewbit.com/networking-interview-questions/', desc: 'Interview questions for computer networks.', tag: 'Revision' },
+    ],
+  },
+  sql: {
+    intro: 'SQL is the standard language for working with relational data. Start with simple queries, then combine tables, summarize results and make safe changes to data.',
+    goal: 'Write clear SQL queries for filtering, aggregation, joins and common data tasks.',
+    flashcards: [
+      { front: 'SELECT & WHERE', back: 'SELECT chooses columns and WHERE filters rows. Start with a small query, then add conditions deliberately and check the returned rows.' },
+      { front: 'Aggregation', back: 'Aggregate functions such as COUNT, SUM and AVG summarize rows. GROUP BY forms groups and HAVING filters the grouped results.' },
+      { front: 'JOINs', back: 'JOINs combine rows from related tables. Match keys carefully and check whether one-to-many relationships change the number of returned rows.' },
+      { front: 'Subqueries & CTEs', back: 'Subqueries and common table expressions let you break a larger query into understandable parts. Use them to express intermediate results clearly.' },
+      { front: 'Data Changes & Safety', back: 'INSERT, UPDATE and DELETE modify stored data. Use clear conditions, transactions and a preview SELECT when making changes that could affect many rows.' },
+    ],
+    steps: [
+      { label: 'SELECT Basics', desc: 'Retrieve columns and filter rows with WHERE.', icon: 'book' },
+      { label: 'Sort & Aggregate', desc: 'Use ORDER BY, functions, GROUP BY and HAVING.', icon: 'chart' },
+      { label: 'Join Tables', desc: 'Combine related records with the correct join type.', icon: 'layers' },
+      { label: 'Subqueries & CTEs', desc: 'Break complex queries into clear, reusable steps.', icon: 'brain' },
+      { label: 'Practise & Review', desc: 'Solve realistic tasks and make safe data changes.', icon: 'rocket' },
+    ],
+    tip: 'Practice writing queries. Learn to write queries for complex databases too!',
+    links: [
+      { name: 'SQLBolt', url: 'https://sqlbolt.com/', desc: 'Interactive lessons and exercises for learning SQL from SELECT statements through joins.', tag: 'Interactive' },
+      { name: 'HackerRank SQL', url: 'https://www.hackerrank.com/domains/sql', desc: 'Progressive SQL challenges for practising queries against realistic tasks.', tag: 'Challenges' },
+      { name: 'Leetcode', url: 'https://leetcode.com/problemset/database/', desc: 'Practice database queries', tag: 'Practice' },
+      { name: 'W3Schools SQL', url: 'https://www.w3schools.com/sql/', desc: 'Quick examples and reference material for common SQL statements and functions.', tag: 'Reference' },
+      { name: 'InterviewBit', url: 'https://www.interviewbit.com/sql-interview-questions/', desc: 'Revise interview questions.', tag:'Revision' }
     ],
   },
   resume: {
-    intro: 'Your resume is often the first impression a recruiter gets of you. It needs to communicate your skills, projects and achievements clearly — not impress with design.',
+    intro: 'Your resume is often the first impression a recruiter gets of you. It needs to communicate your skills, projects and achievements clearly.',
     goal: 'Create a professional, ATS-friendly resume that highlights your strengths and matches the role you want.',
     flashcards: [
       { front: 'ATS Compatibility', back: 'Applicant Tracking Systems scan resumes before a human ever reads them. Use standard section headings, avoid tables and graphics, and stick to a single-column layout to ensure clean parsing.' },
@@ -253,19 +413,17 @@ const guides = {
       { label: 'Explore Deep & Generative AI', desc: 'Learn neural networks, Transformers, LLMs, prompt engineering, RAG and agents.', icon: 'spark' },
       { label: 'Build & Publish Projects', desc: 'Build, test and share real AI applications on GitHub.', icon: 'rocket' },
     ],
-    tip: 'Do not just watch videos. Pick one small AI project, build it end to end and put it on GitHub — it will teach you more than ten tutorials.',
+    tip: 'Do not just watch videos. Pick one small AI project, build it end to end and put it on GitHub it will teach you more than ten tutorials. All the resources put here are for you to have options to choose from, explore all and pick one that you feel comfortable and stick to it.',
     sections: [
       {
         num: '01', title: 'Foundations', level: 'Beginner', icon: 'brain',
         desc: 'Start from zero. Understand what AI really is, what it can and cannot do, and the vocabulary everyone uses.',
         sites: [
           { name: 'Elements of AI', url: 'https://www.elementsofai.com/', desc: 'A free introductory course on what AI is and how it affects everyday life. No coding or advanced maths needed.', tag: 'Free Course' },
-          { name: 'Google AI — Learn AI Skills', url: 'https://ai.google/learn-ai-skills/', desc: "Google's learning paths covering AI basics and generative AI, with real product examples.", tag: 'Learning Path' },
           { name: 'AWS — New to AI', url: 'https://aws.amazon.com/ai/learn/new-to-ai/', desc: 'A beginner-friendly introduction to AI and machine learning concepts from AWS.', tag: 'Intro' },
         ],
         videos: [
-          { name: 'freeCodeCamp', url: 'https://www.youtube.com/@freecodecamp', desc: 'Complete AI, machine learning and Python courses you can follow from start to finish.', tag: 'Full Courses' },
-          { name: 'Google', url: 'https://www.youtube.com/@Google', desc: 'AI explainers and tutorials straight from Google.', tag: 'Explainers' },
+          { name: 'freeCodeCamp', url: 'https://www.youtube.com/playlist?list=PLXRgEJhChXxg0pXkq0i-YjVkDK89E2UUd', desc: 'Complete AI, machine learning and Python courses you can follow from start to finish.', tag: 'Full Courses' },
         ],
       },
       {
@@ -274,25 +432,18 @@ const guides = {
         sites: [
           { name: 'Kaggle Learn', url: 'https://www.kaggle.com/learn', desc: 'Short hands-on micro-courses in Python, pandas and machine learning that run in your browser.', tag: 'Hands-on' },
           { name: 'Google ML Crash Course', url: 'https://developers.google.com/machine-learning', desc: 'Well-structured ML concepts with exercises on how models are trained and evaluated.', tag: 'Crash Course' },
-          { name: 'Coursera', url: 'https://www.coursera.org/', desc: 'University and industry machine learning courses. Many can be audited for free.', tag: 'Courses' },
         ],
-        videos: [
-          { name: 'Krish Naik', url: 'https://www.youtube.com/@krishnaik06', desc: 'Practical machine learning, data science and generative AI tutorials, popular with Indian students.', tag: 'Practical ML' },
-          { name: 'freeCodeCamp', url: 'https://www.youtube.com/@freecodecamp', desc: 'Full-length machine learning courses with code you can follow along.', tag: 'Full Courses' },
-        ],
+        videos: [],
       },
       {
         num: '03', title: 'Generative AI & Prompting', level: 'Intermediate', icon: 'spark',
         desc: 'Understand large language models, write better prompts and learn RAG and AI agents.',
         sites: [
-          { name: 'OpenAI Academy', url: 'https://academy.openai.com/', desc: 'Learn AI and practical AI workflows, including how to use AI well for study, work and projects.', tag: 'Academy' },
+          { name: 'Microsoft Generative-AI for beginners', url: 'https://learn.microsoft.com/en-gb/collections/zpy7c8zmq6ky0z?WT.mc_id=academic-105485-koreyst', desc: 'An 18-lesson curriculum covering prompt engineering, RAG, vector databases, and AI agents through Microsoft Learn.', tag: 'Academy' },
           { name: 'DeepLearning.AI', url: 'https://www.deeplearning.ai/', desc: 'Courses on generative AI, LLMs and deep learning from a leading AI education platform.', tag: 'Courses' },
           { name: 'Hugging Face Learn', url: 'https://huggingface.co/learn', desc: 'Free courses on LLMs, NLP and Transformers, taught with open-source models and code.', tag: 'LLMs & NLP' },
-          { name: 'Prompt Engineering Guide', url: 'https://www.promptingguide.ai/', desc: 'Practical prompting techniques with examples and explanations of how they work.', tag: 'Prompting' },
         ],
         videos: [
-          { name: 'DeepLearning.AI', url: 'https://www.youtube.com/@DeeplearningAI', desc: 'Talks, short lessons and course previews on deep learning and generative AI.', tag: 'Lessons' },
-          { name: 'Google Cloud Tech', url: 'https://www.youtube.com/@GoogleCloudTech', desc: 'Tutorials on building and deploying AI and machine learning applications.', tag: 'Tutorials' },
           { name: 'Andrej Karpathy', url: 'https://www.youtube.com/@AndrejKarpathy', desc: 'Deep, clear lessons on how neural networks and LLMs work, built from scratch.', tag: 'Deep Dives' },
         ],
       },
@@ -306,32 +457,17 @@ const guides = {
           { name: 'Claude', url: 'https://claude.ai/', desc: 'An AI assistant for studying, writing, analysing documents and coding. Good at explaining things step by step.', tag: 'Assistant' },
           { name: 'Google Antigravity', url: 'https://antigravity.google/', desc: 'Google\'s AI-powered development environment where AI agents help you plan, write and test code.', tag: 'AI Coding' },
           { name: 'GitHub Copilot', url: 'https://github.com/features/copilot', desc: 'AI-assisted coding inside your editor. Great for learning if you understand what it suggests.', tag: 'Coding' },
-        ],
-        videos: [
-        ],
-      },
-      {
-        num: '05', title: 'Vibe Coding Tools', level: 'All levels', icon: 'wand',
-        desc: 'Describe what you want in plain English and let AI build it. Fast for prototypes, but always read and understand the code it writes.',
-        sites: [
-          { name: 'Cursor', url: 'https://cursor.com/', desc: 'An AI-first code editor that can write, edit and explain code across your whole project.', tag: 'AI Editor' },
-          { name: 'Lovable', url: 'https://lovable.dev/', desc: 'Describe an app in plain language and get a working, editable web app you can publish.', tag: 'App Builder' },
           { name: 'Bolt.new', url: 'https://bolt.new/', desc: 'Prompt, run and deploy full-stack web apps right in your browser.', tag: 'App Builder' },
-          { name: 'Replit', url: 'https://replit.com/', desc: 'Build, run and host projects in the browser with an AI agent that helps you code.', tag: 'Browser IDE' },
-          { name: 'v0 by Vercel', url: 'https://v0.app/', desc: 'Turn a prompt into a ready-to-use user interface and front-end code.', tag: 'UI Generator' },
-          { name: 'Emergent', url: 'https://emergent.sh/', desc: 'Describe the app you want and an AI agent builds, tests and deploys it for you.', tag: 'App Builder' },
         ],
         videos: [
         ],
       },
       {
-        num: '06', title: 'Practice & Build', level: 'Intermediate → Advanced', icon: 'code',
+        num: '05', title: 'Practice & Build', level: 'Intermediate → Advanced', icon: 'code',
         desc: 'Stop watching, start building. Run code, enter competitions and publish your own AI projects.',
         sites: [
           { name: 'Google Colab', url: 'https://colab.research.google.com/', desc: 'Run Python and machine learning code in the browser with no setup, including free GPU access.', tag: 'Notebook' },
           { name: 'Kaggle', url: 'https://www.kaggle.com/', desc: 'Datasets, notebooks and competitions to practise on real machine learning problems.', tag: 'Competitions' },
-          { name: 'PyTorch Tutorials', url: 'https://pytorch.org/tutorials/', desc: 'Official tutorials for deep learning with PyTorch, from basics to advanced.', tag: 'Deep Learning' },
-          { name: 'TensorFlow Tutorials', url: 'https://www.tensorflow.org/tutorials', desc: 'Official tutorials for machine learning and neural networks with TensorFlow.', tag: 'Deep Learning' },
           { name: 'GitHub', url: 'https://github.com/', desc: 'Explore open-source AI projects, read real code and publish your own work.', tag: 'Projects' },
         ],
         videos: [
@@ -339,6 +475,113 @@ const guides = {
       },
     ],
   },
+}
+
+const roadmapResourceNames = {
+  aptitude: [
+    ['IndiaBix'],
+    ['IndiaBix', 'PrepInsta'],
+    ['MockPrep', 'SelfStudy', 'TCYonline'],
+    [''],
+    ['PrepInsta', 'MockPrep', 'SelfStudy', 'TCYonline'],
+  ],
+  personality: [
+    ['SpeakNow','Speak & Improve'],
+    ['TED Talks', 'ChetChat'],
+    ['Vinh Giang'],
+    ['Aleena Rais Live'],
+    ['Speak & Improve'],
+  ],
+  interview: [
+    ['The Muse — Interview Coach', 'Big Interview'],
+    ['Harvard - Resume Guide'],
+    ['The Muse — Interview Coach', 'Big Interview', 'Glassdoor Interview Questions'],
+    ['AmbitionBox', 'Glassdoor Interview Questions'],
+    ['Big Interview', 'InterviewBit', 'LeetCode Discuss'],
+  ],
+  dsa: [
+    ['GeeksforGeeks DSA'],
+    ['Striver\'s DSA Sheet', 'GeeksforGeeks DSA'],
+    ['VisuAlgo', 'Python Tutor'],
+    ['LeetCode', 'NeetCode.io', 'RisingBrain','Striver\'s DSA Sheet'],
+    ['Codeforces', 'LeetCode', 'Striver\'s DSA Sheet'],
+  ],
+  dbms: [
+    ['GeeksforGeeks DBMS'],
+    ['Lucidchart ER Diagrams', 'GeeksforGeeks DBMS'],
+    ['CodeandDebug'],
+    ['Planet Scale - Database Transactions'],
+    [''],
+  ],
+  oops: {
+    java: [
+      ['Dev.java: Classes and Objects'],
+      ['Baeldung: OOP in Java'],
+      ['GeeksforGeeks OOP', 'Baeldung: OOP in Java'],
+      ['Coding Nomads - Composition'],
+      ['Hacker Rank']
+    ],
+    cpp: [
+      ['LearnCpp: Classes and Objects'],
+      ['GeeksforGeeks OOP in C++'],
+      ['GeeksforGeeks OOP in C++', 'cppreference: Virtual Functions'],
+      ['Medium - Composition'],
+      ['Hacker Rank'],
+    ],
+  },
+  os: [
+    ['Nesco Academy Course'],
+    ['MIT Operating System Engineering'],
+    ['OSTEP Concurrency'],
+    ['Operating Systems: Three Easy Pieces', 'MIT Operating System Engineering'],
+    ['GeeksforGeeks Operating Systems', 'Linux Kernel Documentation'],
+  ],
+  cn: [
+    ['Cloudflare: Computer Networks'],
+    [''],
+    [''],
+    [''],
+    ['InterviewBit'],
+  ],
+  sql: [
+    ['SQLBolt'],
+    ['W3Schools SQL'],
+    [''],
+    [''],
+    ['HackerRank SQL', ''],
+  ],
+  resume: [
+    ['Harvard - Resume Guide', 'Google Docs', 'Overleaf'],
+  ],
+  ai: [
+    ['Elements of AI', 'Google AI — Learn AI Skills', 'AWS — New to AI', 'freeCodeCamp', 'Google'],
+    ['Kaggle Learn', 'Google ML Crash Course', 'Coursera', 'freeCodeCamp', 'Krish Naik'],
+    ['Kaggle Learn', 'Google ML Crash Course', 'Coursera', 'Krish Naik', 'freeCodeCamp'],
+    ['OpenAI Academy', 'DeepLearning.AI', 'Hugging Face Learn', 'Prompt Engineering Guide', 'Google Cloud Tech', 'Andrej Karpathy'],
+    ['Perplexity', 'NotebookLM', 'Hugging Face', 'Claude', 'Google Antigravity', 'GitHub Copilot', 'Cursor', 'Lovable', 'Bolt.new', 'Replit', 'v0 by Vercel', 'Emergent', 'Google Colab', 'Kaggle', 'PyTorch Tutorials', 'TensorFlow Tutorials', 'GitHub'],
+  ],
+}
+
+const getStepResources = (category, guide, stepIndex, enabledModes) => {
+  const categoryResources = category === 'oops'
+    ? enabledModes.flatMap(mode => roadmapResourceNames.oops[mode]?.[stepIndex] || [])
+    : roadmapResourceNames[category]
+  const selectedNames = new Set(category === 'oops' ? categoryResources : categoryResources?.[stepIndex] || [])
+  const links = category === 'ai'
+    ? guide.sections.flatMap(section => [...section.sites, ...section.videos])
+    : category === 'oops'
+      ? enabledModes.flatMap(mode => guide.modeLinks[mode])
+      : guide.links
+  const seenUrls = new Set()
+
+  return links.filter(item => {
+    if (!selectedNames.has(item.name) || !item.url || item.url === '#' || seenUrls.has(item.url)) {
+      return false
+    }
+
+    seenUrls.add(item.url)
+    return true
+  })
 }
 
 const themes = {
@@ -374,6 +617,51 @@ const themes = {
     label: 'DSA',
     backgroundImage: `url(${dsaBg})`
   },
+  dbms: {
+    bg: '#071a2c',
+    accent: '#38bdf8',
+    accentDim: 'rgba(56, 189, 248, 0.16)',
+    glow: 'rgba(56, 189, 248, 0.2)',
+    label: 'DBMS',
+    roadmapOverlay: 'rgba(6, 10, 18, 0.45)',
+    backgroundImage: `url(${dbmsBg})`
+  },
+  oops: {
+    bg: '#171717',
+    accent: '#f97316',
+    accentDim: 'rgba(249, 115, 22, 0.16)',
+    glow: 'rgba(249, 115, 22, 0.18)',
+    label: 'OOPS',
+    roadmapOverlay: 'rgba(6, 10, 18, 0.45)',
+    backgroundImage: `url(${oopsBg})`
+  },
+  os: {
+    bg: '#071a38',
+    accent: '#60a5fa',
+    accentDim: 'rgba(96, 165, 250, 0.16)',
+    glow: 'rgba(96, 165, 250, 0.2)',
+    label: 'Operating Systems',
+    roadmapOverlay: 'rgba(6, 10, 18, 0.45)',
+    backgroundImage: `url(${osBg})`
+  },
+  cn: {
+    bg: '#102d3a',
+    accent: '#22d3ee',
+    accentDim: 'rgba(34, 211, 238, 0.16)',
+    glow: 'rgba(34, 211, 238, 0.2)',
+    label: 'Computer Networks',
+    roadmapOverlay: 'rgba(6, 10, 18, 0.45)',
+    backgroundImage: `url(${cnBg})`
+  },
+  sql: {
+    bg: '#17172d',
+    accent: '#a78bfa',
+    accentDim: 'rgba(167, 139, 250, 0.16)',
+    glow: 'rgba(167, 139, 250, 0.2)',
+    label: 'SQL',
+    roadmapOverlay: 'rgba(6, 10, 18, 0.45)',
+    backgroundImage: `url(${sqlBg})`
+  },
   resume: {
     bg: '#111827',
     accent: '#fb7185',
@@ -406,6 +694,7 @@ const stepIcons = {
   trend: TrendingUp,
   users: Users,
   file: BookOpenText,
+  layers: Layers,
 }
 
 const roadmapDetails = {
@@ -436,6 +725,41 @@ const roadmapDetails = {
     'Use diagrams, traces, or interactive visualisations to follow how data changes during an algorithm. Predict what happens next before revealing it, then draw the same process by hand. This is especially helpful for pointers, recursion, trees, and graph traversal, where a clear mental model improves implementation and debugging.',
     'Start with approachable problems, write a straightforward solution, and then look for ways to improve its time or space complexity. Before reading an editorial, record your reasoning and test edge cases such as empty input, duplicates, and large values. Compare alternative solutions and reimplement the key idea later without copying.',
     'Practise selected problems with a realistic time limit after learning the relevant patterns. Clarify constraints and outline an approach before coding, then test representative cases. Afterwards, identify whether recognition, implementation, or explanation was the bottleneck and use that evidence to guide your next practice session.',
+  ],
+  dbms: [
+    'Start with the purpose of a DBMS and the relational model. Learn how tables, rows, columns, primary keys and foreign keys represent connected data, and distinguish a database from the application that uses it.',
+    'Translate a small real-world scenario into entities, attributes and relationships. Draw an ER diagram, select keys and normalize the resulting tables to reduce duplication and update anomalies.',
+    'Practise retrieving and combining data with SELECT, filtering, sorting, grouping and joins. Check query results against what you expect and explain how related tables connect.',
+    'Study transactions and the ACID properties, then learn how concurrent operations can interfere. Understand locking, isolation levels and recovery at a conceptual level.',
+    'Explore indexes and query plans, then review the trade-offs between faster reads, storage and write cost. Finish by explaining a schema and its key design choices aloud.',
+  ],
+  oops: [
+    'Learn what classes and objects represent. Practise turning a small problem into a few objects with clear data and behavior instead of placing all logic in one function.',
+    'Use encapsulation to protect valid object state and abstraction to expose only the operations a caller needs. Keep public interfaces small and purposeful.',
+    'Understand inheritance and polymorphism with examples, then identify where an interface is more appropriate than a base class. Avoid hierarchies created only to reuse a few lines.',
+    'Refactor one example to use composition: give an object collaborators that handle focused tasks. Compare how easily the design can change or be tested.',
+    'Design and implement a small system such as a library or booking workflow. Explain each class responsibility, its relationships and the trade-offs in your design.',
+  ],
+  os: [
+    'Begin with the role of an operating system as a resource manager and abstraction layer. Learn the difference between user programs, system calls and kernel responsibilities.',
+    'Trace process states and context switches, then compare threads and processes. Review scheduling policies and how they balance throughput, fairness and response time.',
+    'Study race conditions and critical sections before learning locks, semaphores and condition variables. Practise tracing interleavings and recognize deadlock conditions.',
+    'Follow a virtual address through pages and page tables. Learn why virtual memory provides isolation and how paging and page replacement affect performance.',
+    'Connect files, directories and I/O to persistent storage. Review the earlier concepts together and practise explaining what happens when a program starts, runs and accesses a file.',
+  ],
+  cn: [
+    'Learn why networks use layers and how data is encapsulated as it moves down a protocol stack. Relate the OSI model to the Internet protocol suite.',
+    'Practise reading IPv4 addresses and subnet masks, then understand how routers forward packets between networks. Learn the role of MAC addresses on a local link.',
+    'Compare TCP and UDP by reliability, ordering, connection setup and use cases. Understand ports and how transport protocols deliver data to applications.',
+    'Trace DNS resolution and an HTTP request. Identify which protocols and layers participate when a browser loads a website.',
+    'Inspect a simple packet capture and use a layered troubleshooting process. Review common protocols and explain the full path of a request from client to server.',
+  ],
+  sql: [
+    'Start with SELECT and learn to choose columns, filter rows with WHERE and sort results with ORDER BY. Practise reading the output before adding more clauses.',
+    'Use aggregate functions to summarize data. Group rows with GROUP BY and apply conditions to grouped results with HAVING.',
+    'Join tables using their related keys. Compare inner and outer joins, and check how one-to-many relationships can affect result counts.',
+    'Use subqueries and common table expressions to express multi-step queries clearly. Practise building the query from a small intermediate result.',
+    'Apply SQL to realistic tasks, including safe INSERT, UPDATE and DELETE operations. Use transactions where appropriate and verify conditions before changing data.',
   ],
   resume: [
     'Choose a clean, single-column template that makes your experience easy to scan and is likely to parse reliably in applicant-tracking systems. Keep the visual style restrained and check that headings, spacing, and dates are consistent before adding content. The template should support your story, not compete with it.',
@@ -485,10 +809,11 @@ function FlashCard({ card, theme, index }) {
 }
 
 /* ─── ROADMAP COMPONENT ─────────────────────────────────────── */
-function RoadmapTrack({ steps, theme, category }) {
+function RoadmapTrack({ steps, theme, category, guide, enabledModes }) {
   const [active, setActive] = useState(null)
+  const shouldReduceMotion = useReducedMotion()
 
-  let seed = Array.from('resume').reduce((value, character) => value + character.charCodeAt(0), 0)
+  let seed = Array.from(category).reduce((value, character) => value + character.charCodeAt(0), 0)
   const random = () => {
     seed = (seed * 9301 + 49297) % 233280
     return seed / 233280
@@ -523,16 +848,23 @@ function RoadmapTrack({ steps, theme, category }) {
 
   const selectedStep = active === null ? null : steps[active]
   const selectedDetails = active === null ? null : roadmapDetails[category][active]
+  const selectedResources = active === null ? [] : getStepResources(category, guide, active, enabledModes)
 
   return (
     <div className="roadmap-track" style={{ '--accent': theme.accent, '--accent-dim': theme.accentDim }}>
       <div
         className="roadmap-visual"
         onClick={() => setActive(null)}
-        style={{ backgroundImage: `linear-gradient(rgba(6, 10, 18, 0.72), rgba(6, 10, 18, 0.72)), ${theme.backgroundImage}` }}
+        style={{ backgroundImage: `linear-gradient(${theme.roadmapOverlay || 'rgba(6, 10, 18, 0.72)'}, ${theme.roadmapOverlay || 'rgba(6, 10, 18, 0.72)'}), ${theme.backgroundImage}` }}
       >
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="roadmap-svg" aria-hidden="true">
-          <path d={path} className="roadmap-path" />
+          <motion.path
+            d={path}
+            className="roadmap-path"
+            initial={shouldReduceMotion ? false : { pathLength: 0, opacity: 0.4 }}
+            animate={{ pathLength: 1, opacity: 1 }}
+            transition={{ duration: shouldReduceMotion ? 0 : 1.8, ease: 'easeInOut' }}
+          />
         </svg>
 
         {steps.map((step, i) => {
@@ -549,13 +881,19 @@ function RoadmapTrack({ steps, theme, category }) {
                 event.stopPropagation()
                 setActive(isActive ? null : i)
               }}
-              style={{ left: `${iconX}%`, top: `${iconY}%` }}
+              style={{ left: `${iconX}%`, top: `${iconY}%`, animationDelay: `${i * 0.1}s` }}
               aria-label={`Open ${step.label}`}
               type="button"
             >
-              <span className="roadmap-node">
+              <motion.span
+                className="roadmap-node"
+                initial={shouldReduceMotion ? false : { scale: 0, opacity: 0 }}
+                animate={{ scale: isActive ? 1.1 : 1, opacity: 1 }}
+                whileHover={shouldReduceMotion ? undefined : { scale: 1.14 }}
+                transition={{ type: 'spring', stiffness: 260, damping: 18, delay: shouldReduceMotion ? 0 : i * 0.12 }}
+              >
                 {isActive ? <span className="roadmap-number">{i + 1}</span> : <Icon size={16} />}
-              </span>
+              </motion.span>
             </button>
           )
         })}
@@ -575,6 +913,16 @@ function RoadmapTrack({ steps, theme, category }) {
             </div>
             <h3>{selectedStep.label}</h3>
             <p>{selectedDetails}</p>
+            {selectedResources.length > 0 && (
+              <div className="roadmap-resources">
+                <h4>Suggested learning resources</h4>
+                <div className="roadmap-resource-list">
+                  {selectedResources.map((item, index) => (
+                    <LinkItem key={`${item.url}-${index}`} item={item} theme={theme} />
+                  ))}
+                </div>
+              </div>
+            )}
           </motion.div>
         ) : (
           <div className="roadmap-panel roadmap-panel--summary">
@@ -621,8 +969,7 @@ function LinkItem({ item, theme }) {
 
 /* ─── AI ARENA SECTIONS ─────────────────────────────────────── */
 const aiIcons = { brain: Brain, chart: BarChart3, spark: Sparkles, bot: Bot, wand: Wand2, code: Code2 }
-const aiHues = ['#7aa2d6']
-const aiLevelDots = { 'All levels': 0, Beginner: 1, 'Beginner → Intermediate': 2, Intermediate: 3, 'Intermediate → Advanced': 4 }
+const aiHues = ['#7aa2d6', '#63b3a5', '#9c88d8', '#d2a65c', '#d27f79', '#77a6c9']
 
 function AiLink({ item, kind }) {
   return (
@@ -643,125 +990,115 @@ function AiLink({ item, kind }) {
 }
 
 function AiSections({ sections }) {
-  const [query, setQuery] = useState('')
-  const [active, setActive] = useState(sections[0]?.num)
-  const q = query.trim().toLowerCase()
-  const match = item => !q || `${item.name} ${item.tag} ${item.desc}`.toLowerCase().includes(q)
-
-  const filtered = sections
-    .map(sec => ({ ...sec, sites: sec.sites.filter(match), videos: sec.videos.filter(match) }))
-    .filter(sec => !q || sec.sites.length || sec.videos.length)
-
-  const siteCount = sections.reduce((n, x) => n + x.sites.length, 0)
-  const videoCount = sections.reduce((n, x) => n + x.videos.length, 0)
-
-  React.useEffect(() => {
-    const nodes = sections.map(x => document.getElementById(`ai-${x.num}`)).filter(Boolean)
-    if (!nodes.length || typeof IntersectionObserver === 'undefined') return undefined
-    const io = new IntersectionObserver(
-      entries => {
-        const visible = entries.filter(e => e.isIntersecting).sort((x, y) => y.intersectionRatio - x.intersectionRatio)[0]
-        if (visible) setActive(visible.target.id.replace('ai-', ''))
-      },
-      { rootMargin: '-25% 0px -55% 0px', threshold: [0, 0.2, 0.5] }
-    )
-    nodes.forEach(n => io.observe(n))
-    return () => io.disconnect()
-  }, [sections, q])
+  const [active, setActive] = useState(null)
 
   return (
     <section className="ai-library">
-      <div className="ai-stats">
-        <div><b>{sections.length}</b><span>Learning sections</span></div>
-        <div><b>{siteCount}</b><span>Websites &amp; tools</span></div>
-        <div><b>{videoCount}</b><span>YouTube channels</span></div>
-      </div>
+      <header className="ai-library-heading">
+        <span className="ai-library-kicker">AI LEARNING PATH</span>
+        <h2>Explore by stage</h2>
+        <p>Choose a stage to open its courses, tools and channels.</p>
+      </header>
 
-      <div className="ai-toolbar">
-        <nav className="ai-jump" aria-label="AI Arena sections">
-          {sections.map((sec, i) => (
-            <a
-              key={sec.num}
-              href={`#ai-${sec.num}`}
-              className={active === sec.num ? 'is-active' : ''}
-              style={{ '--sec': aiHues[i % aiHues.length] }}
-            >
-              <span>{sec.num}</span>{sec.title}
-            </a>
-          ))}
-        </nav>
-        <label className="ai-search">
-          <Search size={15} />
-          <input
-            type="search"
-            value={query}
-            onChange={e => setQuery(e.target.value)}
-            placeholder="Search tools, courses, channels…"
-            aria-label="Search AI Arena resources"
-          />
-        </label>
-      </div>
+      <motion.div
+        className="ai-topic-grid"
+        layout
+        transition={{ layout: { duration: 0.3, ease: 'easeInOut' } }}
+      >
+        {sections.map((sec, i) => {
+          const Icon = aiIcons[sec.icon] || Layers
+          const hue = aiHues[i % aiHues.length]
+          const isActive = active === sec.num
+          const resourceCount = sec.sites.length + sec.videos.length
 
-      {filtered.length === 0 && (
-        <p className="ai-empty">No resources match “{query}”. Try a different word.</p>
-      )}
-
-      {filtered.map((sec, i) => {
-        const Icon = aiIcons[sec.icon] || Layers
-        const hasVideos = sec.videos.length > 0
-        const dots = aiLevelDots[sec.level] ?? 0
-        const hue = aiHues[sections.findIndex(x => x.num === sec.num) % aiHues.length]
-        return (
-          <motion.div
-            key={sec.num}
-            id={`ai-${sec.num}`}
-            className="ai-section"
-            style={{ '--sec': hue }}
-            initial={{ opacity: 0, y: 26 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-60px' }}
-            transition={{ duration: 0.45, delay: Math.min(i, 2) * 0.05 }}
-          >
-            <header className="ai-section-head">
-              <span className="ai-section-icon"><Icon size={24} /></span>
-              <div className="ai-section-title">
-                <span className="ai-section-kicker">SECTION {sec.num}</span>
-                <h2>{sec.title}</h2>
-                <p>{sec.desc}</p>
-              </div>
-              <span className="ai-level" title={sec.level}>
-                <span className="ai-meter" aria-hidden="true">
-                  {[1, 2, 3, 4].map(n => <i key={n} className={n <= dots ? 'on' : ''} />)}
+          return (
+            <React.Fragment key={sec.num}>
+              <motion.button
+                layout="position"
+                type="button"
+                className={`ai-topic-card${isActive ? ' is-active' : ''}`}
+                style={{ '--topic-accent': hue }}
+                aria-expanded={isActive}
+                aria-controls={isActive ? `ai-content-${sec.num}` : undefined}
+                onClick={() => setActive(current => current === sec.num ? null : sec.num)}
+                whileHover={{ y: -4 }}
+                whileTap={{ scale: 0.99 }}
+                transition={{
+                  duration: 0.18,
+                  layout: { duration: 0.3, ease: 'easeInOut' }
+                }}
+              >
+                <span className="ai-topic-card-top">
+                  <span className="ai-topic-number">{sec.num}</span>
+                  <span className="ai-topic-icon"><Icon size={22} /></span>
                 </span>
-                {sec.level}
-              </span>
-            </header>
-            <div className={hasVideos ? 'ai-cols' : 'ai-cols ai-cols-single'}>
-              <div className="ai-col">
-                <h3 className="ai-col-title"><Globe size={15} /> Websites &amp; Tools <small>{sec.sites.length}</small></h3>
-                <div className={hasVideos ? 'ai-list' : 'ai-list ai-list-grid'}>
-                  {sec.sites.map(item => <AiLink key={item.url} item={item} kind="site" />)}
-                </div>
-              </div>
-              {hasVideos && (
-                <div className="ai-col ai-col-video">
-                  <h3 className="ai-col-title"><Youtube size={15} /> YouTube Channels <small>{sec.videos.length}</small></h3>
-                  <div className="ai-list">
-                    {sec.videos.map(item => <AiLink key={item.url} item={item} kind="video" />)}
-                  </div>
-                </div>
-              )}
-            </div>
-          </motion.div>
-        )
-      })}
+                <span className="ai-topic-card-title">{sec.title}</span>
+                <span className="ai-topic-card-desc">{sec.desc}</span>
+                <span className="ai-topic-card-meta">
+                  <span>{sec.level}</span>
+                  <span>{resourceCount} resources</span>
+                </span>
+                <span className="ai-topic-card-action">
+                  {isActive ? 'Hide resources' : 'Explore stage'}
+                  <ChevronDown size={16} />
+                </span>
+              </motion.button>
+
+              <AnimatePresence initial={false}>
+                {isActive && (
+                  <motion.div
+                    layout="position"
+                    id={`ai-content-${sec.num}`}
+                    key={`content-${sec.num}`}
+                    className="ai-expanded-section"
+                    style={{ '--topic-accent': hue }}
+                    initial={{ opacity: 0, height: 0, y: -8 }}
+                    animate={{ opacity: 1, height: 'auto', y: 0 }}
+                    exit={{ opacity: 0, height: 0, y: -8 }}
+                    transition={{
+                      duration: 0.24,
+                      layout: { duration: 0.3, ease: 'easeInOut' }
+                    }}
+                  >
+                    <header className="ai-expanded-heading">
+                      <span className="ai-topic-icon"><Icon size={20} /></span>
+                      <div>
+                        <span className="ai-expanded-kicker">STAGE {sec.num}</span>
+                        <h3>{sec.title}</h3>
+                      </div>
+                    </header>
+
+                    <div className="ai-cols">
+                      <div className="ai-col">
+                        <h4 className="ai-col-title"><Globe size={15} /> Websites &amp; Tools <small>{sec.sites.length}</small></h4>
+                        <div className="ai-list">
+                          {sec.sites.map(item => <AiLink key={item.url} item={item} kind="site" />)}
+                        </div>
+                      </div>
+                      {sec.videos.length > 0 && (
+                        <div className="ai-col ai-col-video">
+                          <h4 className="ai-col-title"><Youtube size={15} /> YouTube Channels <small>{sec.videos.length}</small></h4>
+                          <div className="ai-list">
+                            {sec.videos.map(item => <AiLink key={item.url} item={item} kind="video" />)}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </React.Fragment>
+          )
+        })}
+      </motion.div>
     </section>
   )
 }
 
 export default function Resources() {
   const { category } = useParams()
-  const selected = categories.find(c => c.slug === category)
+  const [enabledOopsModes, setEnabledOopsModes] = useState(['java'])
+  const selected = [...categories, ...csFundamentalTopics].find(c => c.slug === category)
 
   if (!category) {
     return (
@@ -781,6 +1118,26 @@ export default function Resources() {
     )
   }
 
+  if (category === 'cs-fundamentals') {
+    return (
+      <div className="page-shell resource-library-page">
+        <Link to="/resources" className="text-link">← All resource tracks</Link>
+        <div className="page-hero">
+          <span className="eyebrow">CORE COMPUTER SCIENCE / 01</span>
+          <h1>CS Fundamentals</h1>
+          <p>Choose a subject to explore its learning resources, flashcards and preparation roadmap.</p>
+        </div>
+        <div className="resource-grid resource-library-grid">
+          {csFundamentalTopics.map((topic, i) => (
+            <Link key={topic.slug} to={`/resources/${topic.slug}`}>
+              <ResourceCard category={topic.name} title={topic.name} desc={topic.description} index={i} />
+            </Link>
+          ))}
+        </div>
+      </div>
+    )
+  }
+
   if (!selected) {
     return (
       <div className="page-shell">
@@ -792,6 +1149,11 @@ export default function Resources() {
 
   const theme = themes[category] || themes.aptitude
   const guide = guides[category]
+  const resourceLinks = category === 'oops'
+    ? [...new Map(enabledOopsModes.flatMap(mode => guide.modeLinks[mode]).map(item => [item.url, item])).values()]
+    : guide.links
+  const parentPath = selected.parent ? `/resources/${selected.parent}` : '/resources'
+  const parentLabel = selected.parent ? 'CS Fundamentals' : 'All Resources'
 
   return (
     <div
@@ -803,9 +1165,9 @@ export default function Resources() {
 
       {/* Nav */}
       <div className="rg-nav">
-        <Link to="/resources" className="rg-back">
+        <Link to={parentPath} className="rg-back">
           <ArrowLeft size={16} />
-          <span>All Resources</span>
+          <span>{parentLabel}</span>
         </Link>
         <span className="rg-breadcrumb">{theme.label}</span>
       </div>
@@ -826,89 +1188,105 @@ export default function Resources() {
         </div>
       </motion.header>
 
-      {guide.sections ? (
+      {category === 'ai' ? (
         <>
-          <AiSections sections={guide.sections} />
-          <section className="rg-two-col ai-learn">
-        {/* RIGHT — Flashcards */}
-        <div className="rg-col-cards">
-          <div className="rg-col-header">
-            <Lightbulb size={20} />
-            <div>
-              <h2>What to learn</h2>
-              <p className="rg-col-sub">Tap each card to reveal what matters and why.</p>
+          <section className="ai-flashcards-section">
+            <div className="rg-col-header">
+              <Lightbulb size={20} />
+              <div>
+                <h2>What to learn</h2>
+                <p className="rg-col-sub">Tap each card to reveal what matters and why.</p>
+              </div>
             </div>
-          </div>
-          <div className="rg-flashcard-grid">
-            {guide.flashcards.map((card, i) => (
-              <FlashCard key={i} card={card} theme={theme} index={i} />
-            ))}
-          </div>
-          {/* Tip */}
-          <div className="rg-tip">
-            <Lightbulb size={16} />
-            <div>
-              <span className="rg-tip-label">Apti Club Tip</span>
-              <p>{guide.tip}</p>
+            <div className="rg-flashcard-grid">
+              {guide.flashcards.map((card, i) => (
+                <FlashCard key={i} card={card} theme={theme} index={i} />
+              ))}
             </div>
-          </div>
-        </div>
+            <div className="rg-tip">
+              <Lightbulb size={16} />
+              <div>
+                <span className="rg-tip-label">Apti Club Tip</span>
+                <p>{guide.tip}</p>
+              </div>
+            </div>
           </section>
+
+          <AiSections sections={guide.sections} />
         </>
       ) : (
-      <section className="rg-two-col">
-        {/* LEFT — Links */}
-        <div className="rg-col-links">
-          <div className="rg-col-header">
-            <BookOpen size={20} />
-            <div>
-              <h2>Learning resources</h2>
-              <p className="rg-col-sub">Handpicked platforms, tools and guides for this track.</p>
+        <section className="rg-two-col">
+          <div className="rg-col-links">
+            <div className="rg-col-header">
+              <BookOpen size={20} />
+              <div>
+                <h2>Learning resources</h2>
+                <p className="rg-col-sub">Handpicked platforms, tools and guides for this track.</p>
+              </div>
+            </div>
+            {category === 'oops' && (
+              <div className="oops-mode-select" role="group" aria-label="Choose OOPS language track">
+                {[
+                  { id: 'java', label: 'Java' },
+                  { id: 'cpp', label: 'C++' },
+                ].map(mode => (
+                  <button
+                    key={mode.id}
+                    type="button"
+                    className="oops-mode-option"
+                    aria-pressed={enabledOopsModes.includes(mode.id)}
+                    onClick={() => setEnabledOopsModes(currentModes => currentModes.includes(mode.id)
+                      ? currentModes.filter(enabledMode => enabledMode !== mode.id)
+                      : [...currentModes, mode.id])}
+                  >
+                    <span className={`oops-mode-switch${enabledOopsModes.includes(mode.id) ? ' is-enabled' : ''}`} aria-hidden="true">
+                      <span />
+                    </span>
+                    {mode.label}
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="rg-links-list">
+              {resourceLinks.map((item, i) => (
+                <LinkItem key={i} item={item} theme={theme} />
+              ))}
             </div>
           </div>
-          <div className="rg-links-list">
-            {guide.links.map((item, i) => (
-              <LinkItem key={i} item={item} theme={theme} />
-            ))}
-          </div>
-        </div>
 
-        {/* RIGHT — Flashcards */}
-        <div className="rg-col-cards">
-          <div className="rg-col-header">
-            <Lightbulb size={20} />
-            <div>
-              <h2>What to learn</h2>
-              <p className="rg-col-sub">Tap each card to reveal what matters and why.</p>
+          <div className="rg-col-cards">
+            <div className="rg-col-header">
+              <Lightbulb size={20} />
+              <div>
+                <h2>What to learn</h2>
+                <p className="rg-col-sub">Tap each card to reveal what matters and why.</p>
+              </div>
+            </div>
+            <div className="rg-flashcard-grid">
+              {guide.flashcards.map((card, i) => (
+                <FlashCard key={i} card={card} theme={theme} index={i} />
+              ))}
+            </div>
+            <div className="rg-tip">
+              <Lightbulb size={16} />
+              <div>
+                <span className="rg-tip-label">Apti Club Tip</span>
+                <p>{guide.tip}</p>
+              </div>
             </div>
           </div>
-          <div className="rg-flashcard-grid">
-            {guide.flashcards.map((card, i) => (
-              <FlashCard key={i} card={card} theme={theme} index={i} />
-            ))}
-          </div>
-          {/* Tip */}
-          <div className="rg-tip">
-            <Lightbulb size={16} />
-            <div>
-              <span className="rg-tip-label">Apti Club Tip</span>
-              <p>{guide.tip}</p>
-            </div>
-          </div>
-        </div>
-      </section>
+        </section>
       )}
 
-      {/* Roadmap */}
       <section className="rg-roadmap-section">
         <div className="rg-col-header">
           <Target size={20} />
           <div>
             <h2>Your preparation roadmap</h2>
-            <p className="rg-col-sub">Click each stop to see what to do at that stage.</p>
+            <p className="rg-col-sub">Choose a stop to see its guidance and recommended learning links.</p>
           </div>
         </div>
-        <RoadmapTrack steps={guide.steps} theme={theme} category={category} />
+        <RoadmapTrack steps={guide.steps} theme={theme} category={category} guide={guide} enabledModes={enabledOopsModes} />
       </section>
     </div>
   )

@@ -23,6 +23,9 @@ The production bundle is generated in `dist/`. Serve this directory using Nginx 
 ## Archive management
 Signed-in admins can use **Manage Archive** on `/archive` to add or edit student interview reports and handbooks. Reports include student name, company, year, package/CTC, and a PDF; handbooks include a title, year, description, and PDF. Archive records are stored in the backend MySQL `archive_items` table, which is created and seeded with the existing archive entries on the first archive request. Newly uploaded PDFs are stored under `backend/uploads/archive`, so deployments should provide persistent storage for that directory.
 
+## Login persistence
+The backend stores the login session in an expiring `HttpOnly`, `SameSite=Lax` cookie; the browser restores the signed-in user through `/auth/me`, and logout clears the cookie. Set the backend `FRONTEND_URL` to the exact frontend origin (defaults to `http://localhost:5173`) and deploy the frontend and API on the same site so the browser can send the cookie. Set `NODE_ENV=production` on the backend to enable the cookie's `Secure` flag. Existing localStorage-based sessions must sign in once to create the new cookie.
+
 ## Demo walkthrough
 1. Open Login → Create account. Use a sample USN such as `4XX23CS001` and a password of at least 6 characters.
 2. Browse Resources and Events. Register for an event while signed in as a student.

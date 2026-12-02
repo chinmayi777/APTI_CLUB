@@ -26,7 +26,7 @@ const reveal = {
 const coreMembers = ['Aishwarya L', 'Chinmayi S', 'Rachana N']
 
 /* Sample names after the first two — replace with the real coordinators. */
-const coordinators = ['Divya K', 'Harshitha P', 'Keerthi M', 'Niprama M P', 'Poorvi J', 'Sahana R']
+const coordinators = ['Divya K', 'Divya Prakasha','Harshitha P', 'Keerthi M', 'Mahalakshmi K M','Niprama M P', 'Poorvi J', 'Sahana R']
 
 const wings = [
   {
@@ -34,28 +34,28 @@ const wings = [
     title: 'Aptitude Wing',
     tagline: 'Quant, logic and verbal ability',
     icon: Brain,
-    members: ['Deekshitha', 'Logitha', 'Mamatha']
+    members: ['Deekshitha R M', 'Logithaa G', 'Mamatha C S']
   },
   {
     key: 'personality',
     title: 'Personality Wing',
     tagline: 'Communication, confidence and presence',
     icon: Mic,
-    members: ['Bhoomika', 'Keerthana', 'Manya C']
+    members: ['Bhoomika S Shankar', 'Keerthana P S', 'Likitha H U', 'Manya C']
   },
   {
     key: 'technical',
     title: 'Technical Wing',
     tagline: 'DSA, core subjects and projects',
     icon: Code,
-    members: ['Anusha', 'Deeksha', 'Jyothna', 'Kruthika', 'Sanagam Kumari']
+    members: ['H Anusha', 'Deeksha K N', 'Inchara D Koushik', 'Jyothsna Sai P R', 'Kruthika H S', 'Sangam Kumari']
   },
   {
     key: 'interview',
     title: 'Interview Wing',
     tagline: 'HR, technical rounds and mock interviews',
     icon: MessageCircle,
-    members: ['Gunashree']
+    members: ['Gunashree','Shivani', 'Nisha','Varshini']
   }
 ]
 

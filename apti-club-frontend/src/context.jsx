@@ -32,11 +32,8 @@ const normalizeUser = user => {
 }
 
 export function AppProvider({ children }) {
-  const [user, setUser] = useState(() => {
-    const storedUser = read('apti_user', null)
-    return storedUser ? normalizeUser(storedUser) : null
-  })
-  const [token, setToken] = useState(() => localStorage.getItem('apti_token'))
+  const [user, setUser] = useState(null)
+  const [token, setToken] = useState(null)
   const [users, setUsers] = useState(() => read('apti_users', []))
   const [events, setEvents] = useState(() => read('apti_events', initialEvents))
   const [registrations, setRegistrations] = useState(() => read('apti_regs', []))
@@ -45,20 +42,9 @@ export function AppProvider({ children }) {
   const [authLoading, setAuthLoading] = useState(true)
 
   useEffect(() => {
-    if (user) {
-      localStorage.setItem('apti_user', JSON.stringify(user))
-    } else {
-      localStorage.removeItem('apti_user')
-    }
-  }, [user])
-
-  useEffect(() => {
-    if (token) {
-      localStorage.setItem('apti_token', token)
-    } else {
-      localStorage.removeItem('apti_token')
-    }
-  }, [token])
+    localStorage.removeItem('apti_user')
+    localStorage.removeItem('apti_token')
+  }, [])
 
   useEffect(() => {
     localStorage.setItem('apti_users', JSON.stringify(users))
@@ -85,16 +71,13 @@ export function AppProvider({ children }) {
   // Restore the logged-in user when the app opens.
   useEffect(() => {
     const restoreSession = async () => {
-      if (!token) {
-        setAuthLoading(false)
-        return
-      }
-
       try {
-        const data = await apiRequest('/auth/me', { token })
+        const data = await apiRequest('/auth/me')
         setUser(normalizeUser(data.user))
       } catch (error) {
-        console.error('Session restoration failed:', error)
+        if (error.message !== 'Authentication required' && error.message !== 'Invalid or expired token') {
+          console.error('Session restoration failed:', error)
+        }
         setToken(null)
         setUser(null)
       } finally {
@@ -110,7 +93,7 @@ export function AppProvider({ children }) {
     let cancelled = false
 
     const fetchRegistrations = async () => {
-      if (!token || user?.role !== 'student') {
+      if (user?.role !== 'student') {
         setRegistrations([])
         return
       }
@@ -161,40 +144,16 @@ export function AppProvider({ children }) {
     }
   }
 
-  const signup = async (name, usn, email, password) => {
-    if (!name.trim() || !usn.trim() || !email.trim() || !password.trim()) {
-      return 'Please fill in all fields.'
-    }
-
-    if (password.length < 8) {
-      return 'Password must be at least 8 characters.'
-    }
-
-    try {
-      await apiRequest('/auth/signup', {
-        method: 'POST',
-        body: {
-          full_name: name.trim(),
-          usn: usn.trim().toUpperCase(),
-          email: email.trim().toLowerCase(),
-          password
-        }
-      })
-
-      // Sign in automatically after successful signup.
-      return await login(email, password)
-    } catch (error) {
-      return error.message
-    }
-  }
-
   const logout = () => {
-    setUser(null)
-    setToken(null)
+    return apiRequest('/auth/logout', { method: 'POST' }).then(() => {
+      setRegistrations([])
+      setUser(null)
+      setToken(null)
+    })
   }
 
   const register = async id => {
-  if (!user || !token) {
+  if (!user) {
     return 'Please log in to register.'
   }
 
@@ -248,7 +207,6 @@ export function AppProvider({ children }) {
     theme,
     setTheme,
     login,
-    signup,
     logout,
     register,
     markAttendance

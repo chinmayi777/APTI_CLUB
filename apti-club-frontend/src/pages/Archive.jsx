@@ -1,67 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   ArrowUpDown, BookOpen, Briefcase, ChevronRight, Download, ExternalLink,
-  FileText, Filter, Pencil, Plus, Settings, Trash2, X
+  FileText, Pencil, Plus, Settings, Trash2, X
 } from 'lucide-react'
 import { useApp } from '../context'
 import { apiRequest, getApiAssetUrl } from '../api'
-
-const companyDetails = {
-  'L&T Technology Services': {
-    short: 'LTTS',
-    role: 'Associate Engineer (Trainee)',
-    domain: 'Engineering & R&D Services',
-    rounds: ['Online Test', 'Technical Interview', 'HR Interview'],
-    tags: ['ECE', 'CSE'],
-    highlight: 'Focus on core subject basics (OS, CN, DBMS), projects on resume, and arrays/strings coding questions.',
-    accent: '#4f8ef7'
-  },
-  'Applied Materials': {
-    short: 'AMAT',
-    role: 'IT Solutions Management',
-    domain: 'Semiconductor Equipment',
-    rounds: ['Online MCQ Test', 'Pre-Placement Talk', 'Technical Interview', 'HR Interview'],
-    tags: ['CSE'],
-    highlight: 'Focus on DBMS, DSA, OOPs, OS and CN. Technical round is more communication-focused than deep coding.',
-    accent: '#3ecf8e'
-  },
-  'Dover India Pvt Ltd': {
-    short: 'DOVER',
-    role: 'Software Engineer',
-    domain: 'Industrial Manufacturing',
-    rounds: ['Online Test', 'Technical Interview', 'Managerial + HR Interview'],
-    tags: ['ISE'],
-    highlight: 'OOPs, DBMS, code output questions, and project explanation with live execution. Communication is key.',
-    accent: '#f59e0b'
-  },
-  MindSprint: {
-    short: 'MS',
-    role: 'Junior Engineer',
-    domain: 'IT Services',
-    rounds: ['Online Assessment', 'Technical Interview', 'HR Interview'],
-    tags: ['ISE'],
-    highlight: 'SDLC, DevOps, CN, Microservices and Java are asked. HirePro platform. Eligibility: 7.5 CGPA, no arrears.',
-    accent: '#a78bfa'
-  },
-  'HSBC Technology India': {
-    short: 'HSBC',
-    role: 'Trainee Software Engineer',
-    domain: 'Banking & Financial Services',
-    rounds: ['Simulate Assessment', 'Codility Assessment', 'Technical Interview', 'HR Interview'],
-    tags: ['CSE', 'ISE'],
-    highlight: 'Codility has 3 coding questions (mapping, frequency, patterns). Tech round includes live coding in chosen language. Eligibility: 7 CGPA, no backlogs.',
-    accent: '#22c55e'
-  },
-  Thoughtworks: {
-    short: 'TW',
-    role: 'Software Engineer',
-    domain: 'Technology Consulting',
-    rounds: ['Online Coding Assessment', 'Code Pairing Round', 'Technical Interview', 'Social Cultural Connectivity'],
-    tags: ['ISE'],
-    highlight: 'Unique code pairing round using GitHub project. Deep OOPs, DBMS, SQL queries and OS knowledge needed. 75-min coding test with 4 questions.',
-    accent: '#f97316'
-  }
-}
 
 const initialForm = {
   type: 'report',
@@ -153,18 +96,11 @@ function HandbookCard({ book, isAdmin, onEdit, onDelete, onOpen }) {
 
 function CompanyCard({ company, isAdmin, onEdit, onDelete, onOpen }) {
   const [open, setOpen] = useState(false)
-  const details = companyDetails[company.name] || {
-    short: company.name.slice(0, 5).toUpperCase(),
-    role: 'Interview experience',
-    domain: 'Company interview',
-    rounds: [],
-    tags: [],
-    highlight: '',
-    accent: '#6C5DD3'
-  }
+  const accent = '#d7ff45'
+  const short = company.name.slice(0, 2).toUpperCase()
 
   return (
-    <article className="company-card" style={{ '--co-accent': details.accent }}>
+    <article className="company-card" style={{ '--co-accent': accent }}>
       <div
         className="cc-header"
         role="button"
@@ -179,42 +115,19 @@ function CompanyCard({ company, isAdmin, onEdit, onDelete, onOpen }) {
           }
         }}
       >
-        <div className="cc-logo" style={{ borderColor: details.accent }}><span>{details.short}</span></div>
+        <div className="cc-logo" style={{ borderColor: accent }}><span>{short}</span></div>
         <div className="cc-info">
           <div className="cc-name-row"><h3 className="cc-name">{company.name}</h3></div>
-          <p className="cc-role">{details.role}</p>
-          <p className="cc-domain">{details.domain}</p>
         </div>
         <ChevronRight size={18} className={`cc-chevron ${open ? 'cc-chevron--open' : ''}`} />
       </div>
 
       <div className="cc-tags">
-        {details.tags.map(tag => (
-          <span key={tag} className="cc-branch" style={{ borderColor: details.accent }}>{tag}</span>
-        ))}
         <span className="cc-rounds-count">{company.reports.length} reports</span>
       </div>
 
       {open && (
         <div className="cc-expanded">
-          {details.rounds.length > 0 && (
-            <div className="cc-section">
-              <span className="cc-section-label">Hiring Rounds</span>
-              <div className="cc-rounds">
-                {details.rounds.map((round, index) => (
-                  <div key={round} className="cc-round">
-                    <span className="cc-round-num">{index + 1}</span><span>{round}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-          {details.highlight && (
-            <div className="cc-section">
-              <span className="cc-section-label">What to focus on</span>
-              <p className="cc-highlight">{details.highlight}</p>
-            </div>
-          )}
           <div className="cc-section">
             <span className="cc-section-label">Interview Reports from Students</span>
             <div className="cc-reports">
@@ -225,7 +138,7 @@ function CompanyCard({ company, isAdmin, onEdit, onDelete, onOpen }) {
                     type="button"
                     disabled={!report.file_url}
                     onClick={() => onOpen(report)}
-                    style={{ '--co-accent': details.accent }}
+                    style={{ '--co-accent': accent }}
                   >
                     <FileText size={13} />
                     <span>{report.student_name} · {report.year}{report.package ? ` · ${report.package}` : ''}</span>
@@ -387,7 +300,6 @@ export default function Archive() {
   // Separate filters
   const [handbookYearFilter, setHandbookYearFilter] = useState('All')
   const [reportYearFilter, setReportYearFilter] = useState('All')
-  const [branchFilter, setBranchFilter] = useState('All')
 
   const [viewer, setViewer] = useState(null)
   const [showAdminPanel, setShowAdminPanel] = useState(false)
@@ -456,9 +368,8 @@ export default function Archive() {
         .sort((a, b) => sortOrder === 'newest' ? b.year - a.year : a.year - b.year)
     }))
       .filter(company => company.reports.length > 0)
-      .filter(company => branchFilter === 'All' || companyDetails[company.name]?.tags.includes(branchFilter))
       .sort((a, b) => a.name.localeCompare(b.name))
-  }, [items, branchFilter, sortOrder, reportYearFilter])
+  }, [items, sortOrder, reportYearFilter])
 
   const editItem = item => {
     setEditingItem(item)
@@ -548,25 +459,18 @@ export default function Archive() {
   const companyCount = new Set(reports.map(item => item.company)).size
 
   return (
-    <div className="archive-page">
-      <header className="archive-hero">
+    <div className="archive-page page-shell">
+      <header className="page-hero archive-hero">
         <div className="archive-hero-top">
-          <span className="archive-eyebrow">APTI CLUB / RESOURCE ARCHIVE</span>
+          <span className="eyebrow">APTI CLUB / RESOURCE ARCHIVE</span>
           {isAdmin && (
             <button className="admin-toggle-btn" type="button" onClick={() => setShowAdminPanel(true)}>
               <Settings size={16} /> Manage Archive
             </button>
           )}
         </div>
-        <h1 className="archive-h1">Prepare with<br /><em>confidence.</em></h1>
-        <p className="archive-sub">
-          Placement handbooks and first-hand interview experiences to help you take the next step in your career.
-        </p>
-        <div className="archive-highlights" aria-label="Archive contents">
-          <span><b>{handbooks.length}</b> handbooks & reports</span>
-          <span><b>{companyCount}</b> companies</span>
-          <span><b>{reportCount}</b> student experiences</span>
-        </div>
+        <h1>Archive</h1>
+        <p>{reportCount} student {reportCount === 1 ? 'experience' : 'experiences'} across {companyCount} companies.</p>
       </header>
 
       {/* Global sort only */}
@@ -648,22 +552,6 @@ export default function Archive() {
                 <h2>Company Interview Reports</h2>
                 <p>First-hand accounts from students who cleared each stage.</p>
               </div>
-            </div>
-
-            {/* Branch filter */}
-            <div className="company-filter" role="group" aria-label="Filter reports by branch">
-              <Filter size={14} />
-              {['All', 'CSE', 'ISE', 'ECE'].map(branch => (
-                <button
-                  key={branch}
-                  type="button"
-                  className={`filter-btn ${branchFilter === branch ? 'filter-btn--active' : ''}`}
-                  aria-pressed={branchFilter === branch}
-                  onClick={() => setBranchFilter(branch)}
-                >
-                  {branch}
-                </button>
-              ))}
             </div>
 
             {/* Separate year filter for student reports */}

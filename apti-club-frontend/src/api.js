@@ -20,6 +20,7 @@ export const apiRequest = async (
     ...headers,
     'Cache-Control': 'no-cache'
   },
+  credentials: 'include',
   cache: 'no-store',
   ...(body !== undefined && {
     body: isFormData ? body : JSON.stringify(body)

@@ -11,25 +11,28 @@ import { useApp } from '../context'
 
 export default function Auth() {
   const [mode, setMode] = useState('login')
-  const [name, setName] = useState('')
-  const [usn, setUsn] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [show, setShow] = useState(false)
   const [error, setError] = useState('')
+  const [resetMessage, setResetMessage] = useState('')
   const [loading, setLoading] = useState(false)
 
-  const { login, signup } = useApp()
+  const { login } = useApp()
   const nav = useNavigate()
 
   const submit = async e => {
     e.preventDefault()
     setError('')
-    setLoading(true)
+    setResetMessage('')
 
-    const err = mode === 'signup'
-      ? await signup(name, usn, email, password)
-      : await login(email, password)
+    if (mode === 'forgot') {
+      setResetMessage(`Password reset requests must be handled by an administrator. Contact the Apti Club admin with ${email.trim()} to reset your account password.`)
+      return
+    }
+
+    setLoading(true)
+    const err = await login(email, password)
 
     setLoading(false)
 
@@ -73,47 +76,22 @@ export default function Auth() {
 
         <div className="auth-form">
           <span className="eyebrow">
-            {mode === 'login' ? 'WELCOME BACK' : 'GET STARTED'}
+            {mode === 'login' ? 'WELCOME BACK' : 'ACCOUNT RECOVERY'}
           </span>
 
           <h1>
             {mode === 'login'
               ? 'Good to see you.'
-              : 'Your story starts here.'}
+              : 'Reset your password.'}
           </h1>
 
           <p>
             {mode === 'login'
               ? 'Sign in with your email to continue.'
-              : 'Create your student account.'}
+              : 'Enter your account email to see reset instructions.'}
           </p>
 
           <form onSubmit={submit}>
-            {mode === 'signup' && (
-              <>
-                <label>
-                  Full name
-                  <input
-                    required
-                    value={name}
-                    onChange={e => setName(e.target.value)}
-                    placeholder="Your name"
-                  />
-                </label>
-
-                <label>
-                  University Seat Number (USN)
-                  <input
-                    required
-                    value={usn}
-                    onChange={e => setUsn(e.target.value)}
-                    placeholder="e.g. 4XX23CS001"
-                    autoCapitalize="characters"
-                  />
-                </label>
-              </>
-            )}
-
             <label>
               Email address
               <input
@@ -125,35 +103,51 @@ export default function Auth() {
               />
             </label>
 
-            <label>
-              Password
-              <div className="password-field">
-                <input
-                  required
-                  minLength={8}
-                  type={show ? 'text' : 'password'}
-                  value={password}
-                  onChange={e => setPassword(e.target.value)}
-                  placeholder={
-                    mode === 'signup'
-                      ? 'At least 8 characters'
-                      : 'Your password'
-                  }
-                />
+            {mode === 'login' && (
+              <label>
+                Password
+                <div className="password-field">
+                  <input
+                    required
+                    type={show ? 'text' : 'password'}
+                    value={password}
+                    onChange={e => setPassword(e.target.value)}
+                    placeholder="Your password"
+                  />
 
-                <button
-                  type="button"
-                  onClick={() => setShow(!show)}
-                >
-                  {show
-                    ? <EyeOff size={17} />
-                    : <Eye size={17} />}
-                </button>
-              </div>
-            </label>
+                  <button
+                    type="button"
+                    onClick={() => setShow(!show)}
+                  >
+                    {show
+                      ? <EyeOff size={17} />
+                      : <Eye size={17} />}
+                  </button>
+                </div>
+              </label>
+            )}
+
+            {mode === 'login' && (
+              <button
+                type="button"
+                className="forgot-password"
+                onClick={() => {
+                  setMode('forgot')
+                  setPassword('')
+                  setError('')
+                  setResetMessage('')
+                }}
+              >
+                Forgot password?
+              </button>
+            )}
 
             {error && (
               <div className="form-error">{error}</div>
+            )}
+
+            {resetMessage && (
+              <div className="form-success">{resetMessage}</div>
             )}
 
             <button
@@ -163,30 +157,28 @@ export default function Auth() {
             >
               {loading
                 ? 'Please wait...'
-                : mode === 'login'
-                ? 'Sign in'
-                : 'Create account'}
+                : mode === 'forgot'
+                  ? 'Request reset'
+                  : 'Sign in'}
 
               {!loading && <ArrowUpRight size={17} />}
             </button>
           </form>
 
-          <div className="auth-switch">
-            {mode === 'login'
-              ? 'New to Apti Club?'
-              : 'Already have an account?'}{' '}
-
-            <button
-              onClick={() => {
-                setMode(mode === 'login' ? 'signup' : 'login')
-                setError('')
-              }}
-            >
-              {mode === 'login'
-                ? 'Create account'
-                : 'Sign in'}
-            </button>
-          </div>
+          {mode === 'forgot' && (
+            <div className="auth-switch">
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('login')
+                  setError('')
+                  setResetMessage('')
+                }}
+              >
+                Back to sign in
+              </button>
+            </div>
+          )}
 
           <div className="auth-note">
             <LockKeyhole size={14} />

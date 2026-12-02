@@ -396,12 +396,12 @@ const upcomingTomorrowEvents = events.filter(event => {
     'there'
 
   const cats = [
-    ['Aptitude', 'Aptitude Arena', 'Train your brain for the moments that count.'],
-    ['Interview', 'Interview Prep', 'Walk in with clarity. Walk out with confidence.'],
-    ['DSA', 'DSA Zone', 'Build the patterns behind great problem solvers.'],
-    ['CS Fundamentals', 'Core Subjects', 'Own the fundamentals. Make every answer count.'],
-    ['Resume Building', 'Resume Building', 'Craft an ATS-friendly resume that gets you shortlisted.'],
-    ['AI', 'AI Arena', 'Learn it, use it, build with it. Step into the future of work.'],
+    ['Aptitude', 'Aptitude Arena', 'Train your brain for the moments that count.', 'aptitude'],
+    ['Interview', 'Interview Prep', 'Walk in with clarity. Walk out with confidence.', 'interview'],
+    ['DSA', 'DSA Zone', 'Build the patterns behind great problem solvers.', 'dsa'],
+    ['Personality & Communication', 'Personality & Communication', 'Sharpen your presence, confidence and communication.', 'personality'],
+    ['Resume Building', 'Resume Building', 'Craft an ATS-friendly resume that gets you shortlisted.', 'resume'],
+    ['AI', 'AI Arena', 'Learn it, use it, build with it. Step into the future of work.', 'ai'],
   ]
 
   return (
@@ -664,8 +664,8 @@ const upcomingTomorrowEvents = events.filter(event => {
         </div>
 
         <div className="resource-grid">
-          {cats.map(([c, t, d], i) => (
-            <Link key={c} to="/resources" state={{ category: c }}>
+          {cats.map(([c, t, d, slug], i) => (
+            <Link key={c} to={`/resources/${slug}`}>
               <ResourceCard category={c} title={t} desc={d} index={i} />
             </Link>
           ))}
