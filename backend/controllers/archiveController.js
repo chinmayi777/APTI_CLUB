@@ -1,21 +1,21 @@
 import { randomUUID } from 'node:crypto';
-import { mkdirSync, unlinkSync } from 'node:fs';
+import { mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import multer from 'multer';
 import db from '../config/db.js';
+import {
+  archiveBucket,
+  isSupabaseStorageConfigured,
+  supabase
+} from '../config/supabase.js';
 
 const controllerDirectory = path.dirname(fileURLToPath(import.meta.url));
 const uploadDirectory = path.resolve(controllerDirectory, '../uploads/archive');
-mkdirSync(uploadDirectory, { recursive: true });
+const SAFE_ARCHIVE_FILENAME = /^[a-f0-9-]+\.pdf$/i;
 
 export const archiveUpload = multer({
-  storage: multer.diskStorage({
-    destination: uploadDirectory,
-    filename: (_req, file, callback) => {
-      callback(null, `${randomUUID()}.pdf`);
-    }
-  }),
+  storage: multer.memoryStorage(),
   limits: { fileSize: 50 * 1024 * 1024 },
   fileFilter: (_req, file, callback) => {
     const isPdf = file.mimetype === 'application/pdf'
@@ -50,6 +50,72 @@ const ensureArchiveTable = () => {
   }
 
   return archiveInitialization;
+};
+
+const extractArchiveFilename = fileUrl => {
+  const match = fileUrl?.match(/^\/archive-files\/([a-f0-9-]+\.pdf)$/i);
+  return match ? match[1] : null;
+};
+
+const isValidPdfBuffer = buffer => (
+  Buffer.isBuffer(buffer)
+  && buffer.length >= 5
+  && buffer.subarray(0, 5).toString('ascii') === '%PDF-'
+);
+
+const saveArchivePdf = async file => {
+  if (!isValidPdfBuffer(file?.buffer)) {
+    const error = new Error('Uploaded file is not a valid PDF document');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const filename = `${randomUUID()}.pdf`;
+
+  if (isSupabaseStorageConfigured) {
+    const { error } = await supabase.storage
+      .from(archiveBucket)
+      .upload(filename, file.buffer, {
+        contentType: 'application/pdf',
+        upsert: false
+      });
+
+    if (error) {
+      throw new Error(`Supabase upload failed: ${error.message}`);
+    }
+
+    return filename;
+  }
+
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('Supabase Storage is not configured for production uploads');
+  }
+
+  mkdirSync(uploadDirectory, { recursive: true });
+  writeFileSync(path.join(uploadDirectory, filename), file.buffer);
+  return filename;
+};
+
+const removeArchivePdf = async filename => {
+  if (!filename || !SAFE_ARCHIVE_FILENAME.test(filename)) return;
+
+  if (isSupabaseStorageConfigured) {
+    const { error } = await supabase.storage
+      .from(archiveBucket)
+      .remove([filename]);
+
+    if (error) {
+      console.error('Supabase archive file deletion error:', error);
+    }
+  }
+
+  try {
+    unlinkSync(path.join(uploadDirectory, filename));
+  } catch (error) {
+    if (error.code !== 'ENOENT') {
+      console.error('Archive file deletion error:', error);
+    }
+  }
 };
 
 const getValidatedItem = (body, currentItem, fileUrl) => {
@@ -105,16 +171,6 @@ const getValidatedItem = (body, currentItem, fileUrl) => {
   };
 };
 
-const deleteUploadedFile = file => {
-  if (!file) return;
-
-  try {
-    unlinkSync(file.path);
-  } catch (error) {
-    console.error('Archive upload cleanup error:', error);
-  }
-};
-
 export const getArchiveItems = async (_req, res) => {
   try {
     await ensureArchiveTable();
@@ -134,16 +190,68 @@ export const getArchiveItems = async (_req, res) => {
   }
 };
 
+export const getArchiveFile = async (req, res) => {
+  const { filename } = req.params;
+
+  if (!SAFE_ARCHIVE_FILENAME.test(filename)) {
+    return res.status(400).json({
+      success: false,
+      message: 'Invalid archive filename'
+    });
+  }
+
+  let pdfBuffer = null;
+
+  try {
+    if (isSupabaseStorageConfigured) {
+      const { data, error } = await supabase.storage
+        .from(archiveBucket)
+        .download(filename);
+
+      if (!error && data) {
+        pdfBuffer = Buffer.from(await data.arrayBuffer());
+      }
+    }
+
+    if (!pdfBuffer) {
+      try {
+        pdfBuffer = readFileSync(path.join(uploadDirectory, filename));
+      } catch (error) {
+        if (error.code !== 'ENOENT') {
+          throw error;
+        }
+      }
+    }
+
+    if (!pdfBuffer) {
+      return res.status(404).json({
+        success: false,
+        message: 'Archive file not found'
+      });
+    }
+
+    res.set({
+      'Content-Type': 'application/pdf',
+      'Content-Disposition': `inline; filename="${filename}"`,
+      'Cache-Control': 'private, no-store',
+      'X-Content-Type-Options': 'nosniff'
+    });
+
+    return res.send(pdfBuffer);
+  } catch (error) {
+    console.error('Archive file fetch error:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Could not retrieve archive file'
+    });
+  }
+};
+
 export const createArchiveItem = async (req, res) => {
+  let savedFilename = null;
+
   try {
     await ensureArchiveTable();
-    const fileUrl = req.file ? `/archive-files/${req.file.filename}` : null;
-    const { item, error } = getValidatedItem(req.body, null, fileUrl);
-
-    if (error) {
-      deleteUploadedFile(req.file);
-      return res.status(400).json({ success: false, message: error });
-    }
 
     if (!req.file) {
       return res.status(400).json({
@@ -152,7 +260,15 @@ export const createArchiveItem = async (req, res) => {
       });
     }
 
+    const { item, error } = getValidatedItem(req.body, null, null);
+    if (error) {
+      return res.status(400).json({ success: false, message: error });
+    }
+
+    savedFilename = await saveArchivePdf(req.file);
+    const fileUrl = `/archive-files/${savedFilename}`;
     const id = randomUUID();
+
     await db.execute(
       `INSERT INTO archive_items
          (id, type, title, student_name, company, year, \`package\`, description, file_url)
@@ -166,26 +282,28 @@ export const createArchiveItem = async (req, res) => {
         item.year,
         item.package,
         item.description,
-        item.file_url
+        fileUrl
       ]
     );
 
     return res.status(201).json({
       success: true,
       message: 'Archive item added successfully',
-      item: { id, ...item }
+      item: { id, ...item, file_url: fileUrl }
     });
   } catch (error) {
-    deleteUploadedFile(req.file);
+    await removeArchivePdf(savedFilename);
     console.error('Archive creation error:', error);
-    return res.status(500).json({
+    return res.status(error.statusCode || 500).json({
       success: false,
-      message: 'Could not add the archive item'
+      message: error.statusCode ? error.message : 'Could not add the archive item'
     });
   }
 };
 
 export const updateArchiveItem = async (req, res) => {
+  let savedFilename = null;
+
   try {
     await ensureArchiveTable();
     const [items] = await db.execute(
@@ -194,7 +312,6 @@ export const updateArchiveItem = async (req, res) => {
     );
 
     if (!items.length) {
-      deleteUploadedFile(req.file);
       return res.status(404).json({
         success: false,
         message: 'Archive item not found'
@@ -202,14 +319,15 @@ export const updateArchiveItem = async (req, res) => {
     }
 
     const currentItem = items[0];
-    const fileUrl = req.file
-      ? `/archive-files/${req.file.filename}`
-      : currentItem.file_url;
-    const { item, error } = getValidatedItem(req.body, currentItem, fileUrl);
+    const { item, error } = getValidatedItem(req.body, currentItem, currentItem.file_url);
 
     if (error) {
-      deleteUploadedFile(req.file);
       return res.status(400).json({ success: false, message: error });
+    }
+
+    if (req.file) {
+      savedFilename = await saveArchivePdf(req.file);
+      item.file_url = `/archive-files/${savedFilename}`;
     }
 
     await db.execute(
@@ -230,17 +348,24 @@ export const updateArchiveItem = async (req, res) => {
       ]
     );
 
+    if (savedFilename) {
+      const oldFilename = extractArchiveFilename(currentItem.file_url);
+      if (oldFilename && oldFilename !== savedFilename) {
+        await removeArchivePdf(oldFilename);
+      }
+    }
+
     return res.json({
       success: true,
       message: 'Archive item updated successfully',
       item: { id: req.params.id, ...item }
     });
   } catch (error) {
-    deleteUploadedFile(req.file);
+    await removeArchivePdf(savedFilename);
     console.error('Archive update error:', error);
-    return res.status(500).json({
+    return res.status(error.statusCode || 500).json({
       success: false,
-      message: 'Could not update the archive item'
+      message: error.statusCode ? error.message : 'Could not update the archive item'
     });
   }
 };
@@ -261,17 +386,7 @@ export const deleteArchiveItem = async (req, res) => {
     }
 
     await db.execute('DELETE FROM archive_items WHERE id = ?', [req.params.id]);
-
-    const match = items[0].file_url?.match(/^\/archive-files\/([a-f0-9-]+\.pdf)$/i);
-    if (match) {
-      try {
-        unlinkSync(path.join(uploadDirectory, match[1]));
-      } catch (error) {
-        if (error.code !== 'ENOENT') {
-          console.error('Archive file deletion error:', error);
-        }
-      }
-    }
+    await removeArchivePdf(extractArchiveFilename(items[0].file_url));
 
     return res.json({
       success: true,
