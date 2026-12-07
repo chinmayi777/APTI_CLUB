@@ -3,11 +3,11 @@
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "https://YOUR-RENDER-SERVICE.onrender.com/api/$1"
+      "destination": "https://apti-club.onrender.com/api/$1"
     },
     {
       "source": "/archive-files/(.*)",
-      "destination": "https://YOUR-RENDER-SERVICE.onrender.com/archive-files/$1"
+      "destination": "https://apti-club.onrender.com/archive-files/$1"
     },
     {
       "source": "/(.*)",
